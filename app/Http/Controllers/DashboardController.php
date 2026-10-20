@@ -79,9 +79,14 @@ class DashboardController extends Controller
             ];
         })->values();
 
-        // Next slot to fill: the earliest empty slot whose time has come, else the next one.
-        $kosong = $slot->filter(fn ($s) => !$s['observasi']);
-        $berikutnya = $kosong->first(fn ($s) => $s['lewat']) ?? $kosong->first();
+        // Realtime: only the slot of the current time is asked for. Earlier empty slots are
+        // not nagged about; if the current slot is already filled (by anyone), point at the
+        // next upcoming empty one.
+        $sudahLewat = $slot->filter(fn ($s) => $s['lewat']);
+        $sekarangSlot = $sudahLewat->last();
+        $berikutnya = ($sekarangSlot && !$sekarangSlot['observasi'])
+            ? $sekarangSlot
+            : $slot->first(fn ($s) => !$s['lewat'] && !$s['observasi']);
 
         $revisi = Observation::with('schedule')
             ->where('user_id', $user->id)

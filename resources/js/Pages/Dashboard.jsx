@@ -1,5 +1,5 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useEffect } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import Sidebar from '../Components/Sidebar';
 import {
     FilePlus, ShieldCheck, Camera, AlertCircle, CheckCircle2, Clock, Edit, Download,
@@ -453,6 +453,17 @@ function DashboardAdmin(p) {
 // ---------------------------------------------------------------------------
 
 export default function Dashboard(props) {
+    // Realtime: slot saat ini dan slot yang diisi pengamat lain diperbarui tiap menit tanpa refresh.
+    const adalahPengamat = props.user?.role === 'pengamat';
+    useEffect(() => {
+        if (!adalahPengamat) return;
+        const timer = setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                router.reload({ only: ['slotHariIni', 'slotBerikutnya', 'kelengkapanHariIni', 'hariIni'], preserveScroll: true });
+            }
+        }, 60000);
+        return () => clearInterval(timer);
+    }, [adalahPengamat]);
     const { user, hariIni } = props;
     const peran = { pengamat: 'Pengamat', penyelia: 'Penyelia', admin: 'Admin' }[user.role] || user.role;
 
@@ -472,7 +483,7 @@ export default function Dashboard(props) {
                             <p className="text-xs text-sky-100 font-medium mt-0.5">
                                 {fmtTanggal(hariIni)}
                                 {user.role === 'pengamat' && props.slotBerikutnya && (
-                                    <> · Slot berikutnya pukul <strong className="text-white">{jamTitik(props.slotBerikutnya.jam)} WIB</strong></>
+                                    <> · {props.slotBerikutnya.lewat ? "Slot saat ini" : "Slot berikutnya"} pukul <strong className="text-white">{jamTitik(props.slotBerikutnya.jam)} WIB</strong></>
                                 )}
                             </p>
                         </div>
