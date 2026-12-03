@@ -244,7 +244,7 @@ class ObservationController extends Controller
         return app(\App\Services\PhotoStorage\PhotoStorageInterface::class)->store($bytes, $nama, 'image/webp')['ref'];
     }
 
-    /** With PHOTO_DISK=drive, move the server copy to the Shared Drive in the background. */
+    /** With PHOTO_DISK=drive, move the server copy to Google Drive in the background. */
     protected function antrekanUploadDrive(Observation $observation): void
     {
         if (config('skp.photo_disk') === 'drive' && \App\Services\PhotoStorage\LocalPhotoStorage::isLocalRef($observation->photo_ref)) {

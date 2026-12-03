@@ -11,6 +11,20 @@ const DEFAULT_GEOTAG = {
 };
 
 /**
+ * Alasan lokasi tidak didapat, dari kode galat Geolocation (1 ditolak, 2 tidak tersedia, 3 waktu habis).
+ * Dipakai untuk tulisan di foto agar penyelia tahu penyebab sebenarnya.
+ */
+function teksAlasanGps(alasan) {
+    switch (alasan) {
+        case 1: return 'Izin lokasi ditolak untuk situs ini';
+        case 2: return 'Layanan lokasi perangkat mati atau tidak tersedia';
+        case 3: return 'Sinyal GPS belum didapat (waktu habis)';
+        case 'tidak_didukung': return 'Browser tidak mendukung lokasi';
+        default: return 'Lokasi tidak bisa dibaca dari perangkat';
+    }
+}
+
+/**
  * Fetch the slippy-map tiles covering a square around (lat, lng) and compose them
  * into an off-screen canvas. Returns null when tiles are unreachable so capture is
  * never blocked by the network.
@@ -169,6 +183,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
     // Pesan kendala yang tampil di halaman (bukan alert) agar jelas penyebab dan cara memperbaikinya.
     const [galatKamera, setGalatKamera] = useState(null);
     const [galatGps, setGalatGps] = useState(null);
+    const [kodeGps, setKodeGps] = useState(null);
 
     // Follow the device position while the form is open, so a capture is stamped instantly.
     useEffect(() => {
@@ -176,6 +191,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
         const id = navigator.geolocation.watchPosition(
             (pos) => {
                 setGalatGps(null);
+                setKodeGps(null);
                 setGeoCoords({
                     lat: pos.coords.latitude,
                     lng: pos.coords.longitude,
@@ -183,11 +199,11 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                     accuracy: pos.coords.accuracy ?? null,
                 });
             },
-            (err) => setGalatGps(
+            (err) => { setKodeGps(err.code); setGalatGps(
                 err.code === 1
                     ? 'Izin lokasi ditolak, sehingga foto akan bertuliskan "Lokasi GPS tidak tersedia". Izinkan lokasi untuk situs ini (ikon gembok di kolom alamat browser) lalu muat ulang halaman.'
                     : 'Sinyal GPS belum didapat. Pindah ke tempat terbuka atau aktifkan GPS perangkat; pencarian lokasi terus dicoba.'
-            ),
+            ); },
             { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
         );
         return () => navigator.geolocation.clearWatch(id);
@@ -315,7 +331,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
             baris.push({ teks: `Long ${koordinat.lng.toFixed(6)}°` });
             baris.push({ teks: `Plus Code : ${plusCode(koordinat.lat, koordinat.lng)}` });
         } else {
-            baris.push({ teks: 'Izin lokasi ditolak atau GPS perangkat mati' });
+            baris.push({ teks: teksAlasanGps(galeri ? lokasiUnggah?.alasan : (navigator.geolocation ? kodeGps : 'tidak_didukung')) });
         }
         baris.push({ teks: `${tanggal} ${jam} GMT +07:00` });
         // A gallery photo is stamped with the upload place and time, not the capture.
@@ -396,19 +412,37 @@ export default function WatermarkCamera({ onCapture, geotag }) {
         }
     };
 
-    // Fresh position at the moment of a gallery upload (null when unavailable).
+    // Position at the moment of a gallery upload (null when unavailable). The live watch started
+    // when the form opened is reused when it already has a fix: asking the device for a brand
+    // new high-accuracy fix with maximumAge 0 often exceeds its timeout on the first try
+    // (GPS/Wi-Fi cold start), which stamped the first gallery photo with no location.
     const ambilLokasiSekarang = () => new Promise((resolve) => {
-        if (!navigator.geolocation) return resolve(null);
-        navigator.geolocation.getCurrentPosition(
-            (pos) => resolve({
+        if (geoCoords) return resolve({ coords: { ...geoCoords, isDynamic: true }, alasan: null });
+        if (!navigator.geolocation) return resolve({ coords: null, alasan: 'tidak_didukung' });
+
+        const ubah = (pos) => ({
+            coords: {
                 lat: pos.coords.latitude,
                 lng: pos.coords.longitude,
                 alt: pos.coords.altitude != null ? Math.round(pos.coords.altitude) : null,
                 accuracy: pos.coords.accuracy ?? null,
                 isDynamic: true,
-            }),
-            () => resolve(null),
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+            },
+            alasan: null,
+        });
+        navigator.geolocation.getCurrentPosition(
+            (pos) => resolve(ubah(pos)),
+            (galat1) => {
+                // Izin ditolak: tidak ada gunanya mencoba lagi.
+                if (galat1.code === 1) return resolve({ coords: null, alasan: 1 });
+                // Fix presisi belum jadi: coba sekali lagi lewat jaringan/Wi-Fi.
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => resolve(ubah(pos)),
+                    (galat2) => resolve({ coords: null, alasan: galat2.code }),
+                    { enableHighAccuracy: false, timeout: 25000, maximumAge: 60000 },
+                );
+            },
+            { enableHighAccuracy: true, timeout: 35000, maximumAge: 30000 },
         );
     });
 
@@ -418,7 +452,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
         if (!file) return;
 
         setMemprosesGaleri(true);
-        const coords = await ambilLokasiSekarang();
+        const { coords, alasan } = await ambilLokasiSekarang();
         const [peta, alamatUnggah] = coords
             ? await Promise.all([
                 konfGeotag.peta_aktif
@@ -427,7 +461,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                 konfGeotag.alamat_aktif ? cariAlamat({ lat: coords.lat, lng: coords.lng, url: konfGeotag.alamat_url }) : null,
             ])
             : [null, null];
-        const lokasiUnggah = { coords, peta, alamat: alamatUnggah };
+        const lokasiUnggah = { coords, peta, alamat: alamatUnggah, alasan };
 
         const img = new Image();
         img.onload = () => {
@@ -522,7 +556,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                                     <label className="cursor-pointer inline-flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 sm:py-2 rounded-xl transition shadow-xs">
                                         <ImageIcon className="w-4 h-4" />
-                                        <span>{memprosesGaleri ? 'Mengambil lokasi...' : 'Pilih Foto dari Galeri'}</span>
+                                        <span>{memprosesGaleri ? 'Mengambil lokasi, mohon tunggu (bisa sampai 1 menit)...' : 'Pilih Foto dari Galeri'}</span>
                                         <input
                                             type="file"
                                             accept="image/png, image/jpeg, image/jpg, image/webp"

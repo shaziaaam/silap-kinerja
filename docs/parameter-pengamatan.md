@@ -1,6 +1,6 @@
 # Parameter Pengamatan (Form Nasional BMKGSoft v2)
 
-Dokumen ini disusun berdasarkan ketentuan revisi SILAP-Kinerja (9 Oktober 2026), Peraturan Kepala BMKG No. 4 Tahun 2016, dan form nasional BMKGSoft v2 (Input Data > Klimatologi > tab FDIH).
+Dokumen ini disusun berdasarkan ketentuan revisi skp-app (9 Oktober 2026), Peraturan Kepala BMKG No. 4 Tahun 2016, dan form nasional BMKGSoft v2 (Input Data > Klimatologi > tab FDIH).
 
 ## 1. Aturan Umum & Keputusan Final
 - **Foto:** Hanya 2 kali sehari pada slot **07.00 WIB** (shift pagi) dan **17.00 WIB** (shift siang). Slot jam lain tanpa field foto.
@@ -11,7 +11,7 @@ Dokumen ini disusun berdasarkan ketentuan revisi SILAP-Kinerja (9 Oktober 2026),
 - **Field Dihitung App:** Selisih Tinggi Air = Sebelum − Dibaca; Penguapan Open Pan = Selisih + CH Diukur; Penguapan Piche = Sekarang − Sebelum; Intensitas Gunn-Bellani = (Skala hari ini − Skala kemarin) × koefisien. Dicocokkan dengan layar nasional: 15 − 31,5 = −16,5; −16,5 + 18 = 1,5; 31,5 − 24,2 = 7,3. Selalu dihitung ulang di server.
 - **Field Dihitung Nasional:** RH Sangkar & Assman, T Rata Air, Counter Rata (dicetak label "otomatis" di PDF).
 - **Field "Sebelum":** diisi dari bacaan terakhir field sumbernya di stasiun: Counter Sebelum ← Counter Dibaca, Tinggi Air Sebelum ← Tinggi Air Dibaca, Piche Sebelum ← Piche Sekarang, Gunn-Bellani Kemarin ← Skala Buret. Bisa diubah lewat tombol "Ubah" bila alat direset/diisi ulang.
-- **Validasi fisika** (form dan server, `config/silap.php` bagian `aturan_fisika` dan `batas_aws`): TBB ≤ TBK; Min ≤ Maks; bacaan Counter, Piche, dan Gunn-Bellani tidak boleh lebih kecil dari Sebelum; penguapan open pan tidak boleh negatif; batas wajar tiap parameter (kolom Batas di bawah, bisa diubah di Kelola Alat).
+- **Validasi fisika** (form dan server, `config/skp.php` bagian `aturan_fisika` dan `batas_aws`): TBB ≤ TBK; Min ≤ Maks; bacaan Counter, Piche, dan Gunn-Bellani tidak boleh lebih kecil dari Sebelum; penguapan open pan tidak boleh negatif; batas wajar tiap parameter (kolom Batas di bawah, bisa diubah di Kelola Alat).
 
 ---
 
@@ -86,12 +86,12 @@ Operasional stasiun berjalan 7 hari seminggu (termasuk Minggu) dengan total 19 s
 | Suhu Udara Minimum (AWS) | °C | `JAM_PENUH` | 0–50, hanya AWS, ≤ maksimum | `TA_Min` |
 | Penakar Hujan Hellmann | pias | `HARIAN_0700` | 0–300, nonaktif default | `rainHourly` |
 
-Batas nilai AWS lain (per kolom, `config/silap.php` → `batas_aws`): `RH_meas` 0–100 %, `TA_*` 0–50 °C, `WS_meas` 0–75 m/s, `WD_meas` 0–360°, `PA_QFE`/`PA_QFF` 900–1100 mbar, `rainHourly` 0–300 mm, `SR_Max` 0–1500 W/m².
+Batas nilai AWS lain (per kolom, `config/skp.php` → `batas_aws`): `RH_meas` 0–100 %, `TA_*` 0–50 °C, `WS_meas` 0–75 m/s, `WD_meas` 0–360°, `PA_QFE`/`PA_QFF` 900–1100 mbar, `rainHourly` 0–300 mm, `SR_Max` 0–1500 W/m².
 
 ---
 
 ## 5. Keadaan Cuaca pada Gambar Laporan Shift
-Diturunkan otomatis dari jumlah awan jam terakhir dan curah hujan jam terakhir dalam shift (`config/silap.php` → `keadaan_cuaca`):
+Diturunkan otomatis dari jumlah awan jam terakhir dan curah hujan jam terakhir dalam shift (`config/skp.php` → `keadaan_cuaca`):
 
 - **Hujan** (dipakai bila hujan jam terakhir ≥ 0,1 mm), kriteria intensitas BMKG: Ringan 0,1–5,0; Sedang 5,0–10,0; Lebat 10,0–20; Sangat Lebat > 20 mm/jam. Nilai batas masuk kelas yang lebih rendah (tabel BMKG di kajian STMKG: sedang 5,1–10,0).
 - **Awan**: BMKG tidak mempublikasikan ambang okta untuk istilah prakiraan, sehingga dipakai kelas jumlah awan WMO (WMO-No. 49 Vol. II, Code Table D-8: FEW 1–2, SCT 3–4, BKN 5–7, OVC 8): Cerah 0–2, Cerah Berawan 3–4, Berawan 5–7, Berawan Tebal 8 okta. Perlu dikonfirmasi ke pedoman stasiun bila ada.

@@ -56,7 +56,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsurePasswordIsChanged::class])
     Route::post('/admin/unlock-quarter', [ValidationController::class, 'unlockQuarter'])
         ->middleware('role:admin')->name('admin.unlock_quarter');
 
-    // Laporan & Export PDF / Image / Photo / CSV
+    // Laporan PDF per slot dan foto bukti (CSV ditiadakan)
     Route::get('/observations/{observation}/pdf', [ObservationController::class, 'downloadHourlyPdf'])->name('observations.pdf');
     Route::get('/observations/{observation}/photo', [ObservationController::class, 'viewPhoto'])->name('observations.photo');
 

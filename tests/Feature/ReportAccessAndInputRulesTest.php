@@ -42,7 +42,7 @@ class ReportAccessAndInputRulesTest extends TestCase
         $this->pengamat = $buat('Edy Susanto', 'pengamat', '199001012015031001');
         $this->pengamatLain = $buat('Muryanti', 'pengamat', '199101012015032002');
         $this->penyelia = $buat('Richardus Teguh', 'penyelia', '198501012010121002');
-        $this->admin = $buat('Admin Silap', 'admin', '198001012005011003');
+        $this->admin = $buat('Admin SKP', 'admin', '198001012005011003');
 
         foreach (['07:00' => ['JAM_PENUH', 'pagi'], '07:30' => ['AGM1B', 'pagi'], '08:00' => ['JAM_PENUH', 'pagi'], '13:30' => ['AGM1B', 'pagi']] as $jam => [$kelompok, $shift]) {
             $this->slot[$jam] = Schedule::create([

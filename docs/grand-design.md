@@ -1,49 +1,39 @@
-# Grand Design & System Color Palette — SILAP-Kinerja
+# Grand Design & System Color Palette — skp-app
 **Stasiun Klimatologi Jawa Tengah — BMKG**
 
-Dokumen ini berisi panduan resmi *grand design*, skema warna (*color palette*), prinsip UI/UX, serta konvensi komponen visual untuk aplikasi **SILAP-Kinerja**.
+Dokumen ini berisi panduan resmi *grand design*, skema warna (*color palette*), prinsip UI/UX, serta konvensi komponen visual untuk aplikasi **skp-app**.
 
 ---
 
-## 1. Panduan Identitas Visual & Palette Warna (BMKG Color System)
+## 1. Identitas Visual, Palet Warna, dan Tipografi
 
-Aplikasi menggunakan palet warna resmi BMKG yang elegan, bernuansa hijau alami klimatologi, dikombinasikan dengan sentuhan modern *Frosted Glassmorphism*.
+Palet didefinisikan di `tailwind.config.js` (`brand` dan `bmkg`) dan dipakai konsisten di landing page, halaman login, dan aplikasi. Nuansanya biru langit khas BMKG, bersih, dengan banyak ruang putih.
 
-| Peran Warna | Kode Warna / Tailwind Class | Visual / Penggunaan |
+| Peran | Kode | Penggunaan |
 | :--- | :--- | :--- |
-| **Header Gradient Start** | `#0f4a2a` (`rgb(15, 74, 42)`) | Sisi kiri gradien Navbar (Hijau Hutan Gelap) |
-| **Header Gradient Middle** | `#166534` (`emerald-800`) | Bagian tengah gradien Navbar (Hijau BMKG Utama) |
-| **Header Gradient End** | `#15803d` (`emerald-700`) | Sisi kanan gradien Navbar (Hijau Tropis Alami) |
-| **Navbar Text Accent** | `#bbf7d0` (`emerald-200`) | Label NIP, role user, dan highlight teks sekunder |
-| **Main Page Background** | `#f0fdf4` (`emerald-50`) | Warna dasar seluruh latar belakang halaman utama |
-| **Card Container** | `#ffffff` / `bg-white` | Latar belakang modul form, tabel, dan card utama |
-| **Primary Action Button** | `from-emerald-600 to-green-600` | Tombol kirim, simpan, dan aksi utama (Pill Shape) |
-| **Shift Pagi Badge** | `bg-sky-100 text-sky-900 border-sky-300` | Indikator pengamatan Shift Pagi (07.00 - 15.00 WIB) |
-| **Shift Siang Badge** | `bg-amber-100 text-amber-900 border-amber-300` | Indikator pengamatan Shift Siang (15.00 - 22.00 WIB) |
-| **Validation Error State** | `bg-rose-50/70 border-rose-400` | Peringatan visual otomatis jika nilai parameter fisik salah |
+| **Biru tua (`brand.dark` / `bmkg-800`)** | `#102B4E` | Judul, teks utama landing/login, latar footer |
+| **Biru aksen (`brand.accent` / `bmkg-500`)** | `#168BC5` | Tautan, ikon, aksen, ujung gradien tombol utama |
+| **Biru aksen gelap (`brand.accentDark` / `bmkg-600`)** | `#0F6C9E` | Hover dan keadaan aktif |
+| **Biru langit (`brand.sky` / `bmkg-50`)** | `#EAF6FF` | Latar lembut bagian halaman dan kartu |
+| **Biru langit lembut (`brand.skySoft` / `bmkg-100`)** | `#D6ECFB` | Latar sekunder dan penanda |
+| **Garis (`brand.border`)** | `#D3E6F4` | Border kartu dan pemisah |
+| **Teks (`brand.text`) / teks redup (`brand.muted`)** | `#2B3F5C` / `#4B5F7A` | Isi dan keterangan |
+| **Slate (Tailwind)** | `slate-50` s.d. `slate-900` | Teks, border, dan latar netral di dashboard dan tabel |
+
+Warna status memakai skala Tailwind: **sky** untuk Shift Pagi, **amber** untuk Shift Siang dan peringatan, **emerald** untuk disetujui/berhasil, **rose** untuk revisi dan kesalahan validasi.
+
+**Tipografi (antarmuka):** `Inter` untuk seluruh teks (dimuat dari Google Fonts di `resources/views/app.blade.php`) dan `IBM Plex Mono` untuk angka/kode.
+
+**Tipografi (PDF):** `Inter` (Regular, Bold, Italic dari `resources/fonts/`) untuk kop, judul, dan isi PDF per jam dan PDF triwulan; teks PDF berwarna hitam. **Gambar laporan shift** memakai Poppins (SemiBold, Medium, Regular) lewat GD + FreeType.
 
 ---
 
-## 2. Spesifikasi Glassmorphism & Motion / Transisi UI
+## 2. Tata Letak dan Komponen Navigasi
 
-Mengikuti prinsip desain *frosted glass* modern (seperti iOS & One UI), elemen navigasi dan widget melayang menggunakan aturan berikut:
-
-### A. Header Navbar (BMKG Glass Gradient Header)
-- **Background:** `linear-gradient(90deg, rgba(15, 74, 42, 0.95) 0%, rgba(22, 101, 52, 0.95) 50%, rgba(21, 128, 61, 0.95) 100%)`
-- **Backdrop Blur:** `blur(12px)` (`backdrop-blur-md`)
-- **Border:** `1px solid rgba(255, 255, 255, 0.15)`
-
-### B. Menu Navigasi (Oval Clear Glass Toggle)
-- **Bentuk:** `rounded-full` (Shape oval penuh yang lembut)
-- **Active State:** `bg-white/20 text-white border-white/30 backdrop-blur-md scale-[1.03] shadow-md`
-- **Hover State:** `hover:bg-white/15 hover:text-white hover:border-white/20 hover:scale-[1.03]`
-- **Active/Click State:** `active:scale-[0.97]`
-- **Durasi Transisi:** `transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]` (Sangat halus & kenyal).
-
-### C. Floating Live Clock Widget (Jam Realtime WIB & UTC)
-- **Posisi:** `fixed bottom-4 right-4 z-40` (Kanan bawah melayang)
-- **Style:** `bg-emerald-950/90 backdrop-blur-md border border-emerald-700/60 rounded-full shadow-xl`
-- **Elemen:** Indikator titik pulsa hijau aktif realtime (`w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse`) + teks WIB & UTC.
+- **Sidebar** (`resources/js/Components/Sidebar.jsx`) menjadi navigasi utama dan menyesuaikan peran: Dashboard, Riwayat Observasi, Input Observasi (pengamat), Antrean Validasi (penyelia/admin), Laporan Triwulan, Profil Saya, Kelola Pengguna, dan Kelola Alat (admin).
+- **Jam realtime WIB dan UTC** ditampilkan di sidebar (`SidebarClock`) dan di topbar pada layar kecil (`TopbarClock`).
+- Tombol aksi utama berbentuk pill dengan gradien biru; kartu memakai sudut membulat dan bayangan lembut.
+- Animasi masuk memakai `framer-motion` pada landing page.
 
 ---
 
@@ -62,9 +52,9 @@ Tabel dibuat ringkas dan fokus pada pembuktian SKP & pengawasan operasional:
 
 ## 4. Logo Resmi & Komponen Brand
 
-- **Logo Utama Header:** `/images/brand/bmkg.png` (Logo BMKG bulat dengan teks lambang berwarna putih di bawahnya).
-- **Nama Aplikasi:** `SILAP-Kinerja` (Sistem Informasi Laporan & Kinerja BMKG Jateng).
+- **Logo:** `/images/brand/logo.png` (halaman gelap, login, ikon situs) dan `/images/brand/logo-hitam.webp` (sidebar dan landing). Kop PDF memakai `bmkg-kop.jpg`, dengan `bmkg.png` dan `logo.png` sebagai cadangan.
+- **Nama Aplikasi:** `skp-app` (Sasaran Kinerja Pegawai, Stasiun Klimatologi Jawa Tengah BMKG).
 
 ---
 
-*Dokumen ini dibuat secara resmi untuk menjaga konsistensi visual dan standar pengkodean pada proyek SILAP-Kinerja.*
+*Dokumen ini menjaga konsistensi visual pada proyek skp-app. Bila kode berubah, sesuaikan dokumen ini.*

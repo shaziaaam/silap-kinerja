@@ -14,6 +14,8 @@ class GoogleDriveService
     protected ?GoogleClient $client = null;
     protected ?GoogleDrive $driveService = null;
     protected bool $isConfigured = false;
+    protected ?string $lastError = null;
+    protected string $mode = 'tidak ada';
     protected ?string $sharedDriveId;
     protected ?string $folderId;
 
@@ -26,7 +28,7 @@ class GoogleDriveService
     }
 
     /**
-     * Initialize Google API Client with Service Account credentials.
+     * Initialize Google API Client. OAuth (akun pribadi, cakupan drive.file) dipakai bila ketiga kredensialnya terisi; jika tidak, Service Account.
      */
     protected function initializeClient(): void
     {
@@ -38,12 +40,13 @@ class GoogleDriveService
             try {
                 $client = new GoogleClient();
                 $client->setApplicationName('Sasaran Kinerja Pegawai BMKG');
-                $client->setScopes([GoogleDrive::DRIVE]);
+                $client->setScopes([GoogleDrive::DRIVE_FILE]);
                 $client->setClientId($clientId);
                 $client->setClientSecret($clientSecret);
                 $token = $client->fetchAccessTokenWithRefreshToken($refreshToken);
 
                 if (isset($token['error'])) {
+                    $this->lastError = ($token['error'] ?? 'error') . ': ' . ($token['error_description'] ?? '');
                     Log::error('Gagal refresh token OAuth Google Drive: ' . ($token['error_description'] ?? $token['error']));
                     $this->isConfigured = false;
                     return;
@@ -52,8 +55,10 @@ class GoogleDriveService
                 $this->client = $client;
                 $this->driveService = new GoogleDrive($client);
                 $this->isConfigured = true;
+                $this->mode = 'OAuth (akun pribadi)';
                 return;
             } catch (Exception $e) {
+                $this->lastError = $e->getMessage();
                 Log::error('Gagal menginisialisasi Google Drive OAuth Client: ' . $e->getMessage());
                 $this->isConfigured = false;
                 return;
@@ -87,9 +92,44 @@ class GoogleDriveService
             $this->client = $client;
             $this->driveService = new GoogleDrive($client);
             $this->isConfigured = true;
+            $this->mode = 'Service Account';
         } catch (Exception $e) {
+            $this->lastError = $e->getMessage();
             Log::error('Gagal menginisialisasi Google Drive Client Service Account: ' . $e->getMessage());
             $this->isConfigured = false;
+        }
+    }
+
+    /** Alasan kegagalan terakhir saat inisialisasi (null bila tidak ada). */
+    public function lastError(): ?string
+    {
+        return $this->lastError;
+    }
+
+    /** Jalur autentikasi yang aktif: OAuth, Service Account, atau 'tidak ada'. */
+    public function mode(): string
+    {
+        return $this->mode;
+    }
+
+    /**
+     * Uji koneksi ringan ke Drive. Mengembalikan null bila berhasil, atau pesan kesalahan.
+     */
+    public function ping(): ?string
+    {
+        if (!$this->isConfigured()) {
+            return $this->lastError ?? 'Kredensial Google Drive belum diisi.';
+        }
+
+        try {
+            $this->driveService->files->listFiles([
+                'pageSize' => 1,
+                'fields' => 'files(id)',
+                'supportsAllDrives' => true,
+            ]);
+            return null;
+        } catch (Exception $e) {
+            return $e->getMessage();
         }
     }
 
@@ -102,7 +142,7 @@ class GoogleDriveService
     }
 
     /**
-     * Upload photo to Google Workspace Shared Drive.
+     * Upload photo to Google Drive (Shared Drive instansi atau My Drive lewat OAuth).
      *
      * @param string $fileContents Binary contents of the image
      * @param string $fileName Target file name on Google Drive
@@ -113,7 +153,7 @@ class GoogleDriveService
     public function uploadPhoto(string $fileContents, string $fileName, string $mimeType = 'image/webp', array $folderPath = []): ?array
     {
         if (!$this->isConfigured()) {
-            Log::warning('Google Drive Service Account belum terkonfigurasi. Foto tidak dapat diunggah ke Shared Drive.');
+            Log::warning('Kredensial Google Drive (OAuth atau Service Account) belum terkonfigurasi. Foto tidak dapat diunggah ke Google Drive.');
             return null;
         }
 
@@ -139,7 +179,7 @@ class GoogleDriveService
             /** @var DriveFile $file */
             $file = $this->driveService->files->create($fileMetadata, $optParams);
 
-            Log::info("Foto berhasil diunggah ke Google Shared Drive: {$fileName} (ID: {$file->id})");
+            Log::info("Foto berhasil diunggah ke Google Drive: {$fileName} (ID: {$file->id})");
 
             return [
                 'id' => $file->id,
@@ -148,7 +188,7 @@ class GoogleDriveService
                 'web_content_link' => $file->webContentLink,
             ];
         } catch (Exception $e) {
-            Log::error('Error saat upload foto ke Google Workspace Shared Drive: ' . $e->getMessage());
+            Log::error('Error saat upload foto ke Google Drive: ' . $e->getMessage());
             return null;
         }
     }
@@ -195,7 +235,7 @@ class GoogleDriveService
     }
 
     /**
-     * Get stream/content of a file from Google Drive Shared Drive.
+     * Get the content of a file from Google Drive.
      *
      * @param string $fileId
      * @return string|null
@@ -220,7 +260,7 @@ class GoogleDriveService
     }
 
     /**
-     * Delete file from Google Workspace Shared Drive.
+     * Delete a file from Google Drive.
      *
      * @param string $fileId
      * @return bool
@@ -243,7 +283,7 @@ class GoogleDriveService
     }
 
     /**
-     * List files in the Shared Drive / folder.
+     * List files in Google Drive (Shared Drive, folder, or the files this app created).
      *
      * @param string|null $q Optional query
      * @return array

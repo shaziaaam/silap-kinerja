@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Moves an observation photo from the server's temporary storage to the Shared Drive.
+ * Moves an observation photo from the server's temporary storage to Google Drive.
  * While Drive is unreachable the photo stays on the server (still viewable) and the
  * job retries with growing pauses; photos still pending after the last try are queued
  * again by the hourly `skp:unggah-foto-tertunda` command.

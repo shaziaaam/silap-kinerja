@@ -34,25 +34,17 @@ return [
     | Jam/slot lain TIDAK ADA field foto bukti pengamatan.
     */
     'foto_slots' => ['07:00', '17:00'],
-    'foto_slots_full' => ['07:00:00', '17:00:00'],
 
     /*
     |--------------------------------------------------------------------------
-    | Kelompok Jadwal Baca Parameter
+    | Kelompok Jadwal Baca Parameter (nilai kolom jadwal_baca tiap parameter)
     |--------------------------------------------------------------------------
+    | Jadwal tiap parameter disimpan di database (dapat diubah di Kelola Alat),
+    | bukan di config ini. Nilai yang dipakai:
     | - AGM1B: 07.30, 13.30, 17.30 (Kartu 1-7 Tab FDIH BMKGSoft)
     | - JAM_PENUH: tiap jam 07.00 - 22.00 (16 slot)
     | - HARIAN_0700: hanya slot 07.00 WIB
     */
-    'kelompok_jadwal' => [
-        'AGM1B' => ['07:30', '13:30', '17:30'],
-        'JAM_PENUH' => [
-            '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
-            '13:00', '14:00', '15:00', '16:00', '17:00', '18:00',
-            '19:00', '20:00', '21:00', '22:00',
-        ],
-        'HARIAN_0700' => ['07:00'],
-    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -145,7 +137,7 @@ return [
     | Storage Foto Bukti (PhotoStorage)
     |--------------------------------------------------------------------------
     | local = disk lokal (default development)
-    | drive = Google Workspace Shared Drive via Service Account
+    | drive = Google Drive (Shared Drive via Service Account, atau My Drive via OAuth)
     */
     'photo_disk' => env('PHOTO_DISK', 'local'),
 

@@ -37,7 +37,7 @@ class DashboardTest extends TestCase
         $this->pengamat = $buat('Edy Susanto', 'pengamat', '199001012015031001');
         $buat('Muryanti', 'pengamat', '199101012015032002', true);
         $this->penyelia = $buat('Richardus Teguh', 'penyelia', '198501012010121002');
-        $this->admin = $buat('Admin Silap', 'admin', '198001012005011003');
+        $this->admin = $buat('Admin SKP', 'admin', '198001012005011003');
 
         // The real timetable: 16 full hours + 3 AGM 1-B slots
         foreach (range(7, 22) as $j) {
@@ -127,7 +127,7 @@ class DashboardTest extends TestCase
                 ->has('akunBelumGantiPassword', 1)
                 ->where('akunBelumGantiPassword.0.nama', 'Muryanti')
                 ->where('riwayatBukaKunci.0.alasan', 'Salah input TBK')
-                ->where('riwayatBukaKunci.0.oleh', 'Admin Silap')
+                ->where('riwayatBukaKunci.0.oleh', 'Admin SKP')
                 ->has('konfigurasi.parameterNonaktif'));
     }
 }

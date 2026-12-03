@@ -24,32 +24,32 @@
         }
 
         @page { size: A4 portrait; margin: 11mm 15mm 18mm 15mm; }
-        body { font-family: 'Inter', Arial, Helvetica, sans-serif; margin: 0; color: #1e293b; font-size: 12px; }
+        body { font-family: 'Inter', Arial, Helvetica, sans-serif; margin: 0; color: #000000; font-size: 12px; }
         .page-break { page-break-after: always; }
 
         /* Sampul (sama dengan versi sebelumnya) */
         .cover { text-align: center; padding-top: 100px; }
         .cover-logo { width: 180px; height: auto; margin-bottom: 60px; }
-        .cover-title { font-size: 28px; font-weight: bold; color: #0f172a; margin: 0 10px; line-height: 1.4; text-transform: uppercase; letter-spacing: .5px; }
-        .cover-divider { width: 85%; margin: 50px auto 40px auto; border-top: 1px solid #94a3b8; }
-        .cover-label { font-size: 15px; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 8px; }
-        .cover-name { font-size: 22px; font-weight: bold; color: #0f172a; text-transform: uppercase; }
-        .cover-nip { font-size: 14px; color: #475569; margin-top: 6px; }
-        .cover-period { margin-top: 10px; font-size: 16px; color: #334155; font-style: italic; line-height: 1.6; }
+        .cover-title { font-size: 28px; font-weight: bold; color: #000000; margin: 0 10px; line-height: 1.4; text-transform: uppercase; letter-spacing: .5px; }
+        .cover-divider { width: 85%; margin: 50px auto 40px auto; border-top: 1px solid #000000; }
+        .cover-label { font-size: 15px; font-weight: bold; color: #000000; text-transform: uppercase; margin-bottom: 8px; }
+        .cover-name { font-size: 22px; font-weight: bold; color: #000000; text-transform: uppercase; }
+        .cover-nip { font-size: 14px; color: #000000; margin-top: 6px; }
+        .cover-period { margin-top: 10px; font-size: 16px; font-style: italic; color: #000000; line-height: 1.6; }
 
         /* Lembar lampiran bukti kinerja per shift */
-        .header-title { text-align: center; font-size: 16px; font-weight: bold; color: #0f172a; }
-        .header-sub { text-align: center; font-size: 12px; color: #475569; margin-top: 4px; }
-        .header-divider { border-top: 1.5px solid #94a3b8; margin: 8px 0 12px 0; }
-        .section-title { font-size: 13px; font-weight: bold; color: #0f172a; margin: 0 0 7px 0; text-transform: uppercase; }
+        .header-title { text-align: center; font-size: 16px; font-weight: bold; color: #000000; }
+        .header-sub { text-align: center; font-size: 12px; color: #000000; margin-top: 4px; }
+        .header-divider { border-top: 1.5px solid #000000; margin: 8px 0 12px 0; }
+        .section-title { font-size: 13px; font-weight: bold; color: #000000; margin: 0 0 7px 0; text-transform: uppercase; }
         .figure { text-align: center; }
-        .poster { width: 115mm; height: auto; border: 1px solid #cbd5e1; }
-        .photo { width: 115mm; height: auto; border: 1px solid #94a3b8; }
-        .kosong { width: 115mm; margin: 0 auto; border: 1px dashed #94a3b8; color: #94a3b8; padding: 40px 0; text-align: center; font-size: 12px; }
-        .caption { text-align: center; font-size: 12px; font-style: italic; color: #475569; margin-top: 5px; }
+        .poster { width: 115mm; height: auto; border: 1px solid #000000; }
+        .photo { width: 115mm; height: auto; border: 1px solid #000000; }
+        .kosong { width: 115mm; margin: 0 auto; border: 1px dashed #000000; color: #000000; padding: 40px 0; text-align: center; font-size: 12px; }
+        .caption { text-align: center; font-size: 12px; font-style: italic; color: #000000; margin-top: 5px; }
         .gap { height: 14px; }
 
-        .footer { position: absolute; bottom: -10mm; left: 0; right: 0; border-top: 1px solid #cbd5e1; padding-top: 3px; font-size: 12px; color: #64748b; }
+        .footer { position: absolute; bottom: -10mm; left: 0; right: 0; border-top: 1px solid #000000; padding-top: 3px; font-size: 12px; color: #000000; }
         .footer .r { float: right; }
     </style>
 </head>
@@ -83,7 +83,7 @@
     <div class="page-break"></div>
 
     <div class="header-title">LAMPIRAN BUKTI KINERJA (SKP)</div>
-    <div class="header-sub">Pengamatan Cuaca Harian ({{ $label }}, Pukul {{ $jam }} WIB) | {{ $hari($l['obs']->tanggal) }} | Stasiun Klimatologi Jawa Tengah</div>
+    <div class="header-sub">Pengamatan Cuaca Harian ({{ $label }}, Pukul {{ $jam }} WIB) | {{ $hari($l['obs']->tanggal) }}</div>
     <div class="header-divider"></div>
 
     <div class="section-title">A. Laporan Kondisi Cuaca : {{ $label }} (Pukul {{ $jam }} WIB)</div>

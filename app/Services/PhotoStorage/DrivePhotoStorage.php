@@ -7,7 +7,7 @@ use RuntimeException;
 
 /**
  * Google Drive storage (catatan revisi 7 / Fase 4). A new photo is first kept on the
- * server; the UploadObservationPhoto job then moves it to the Shared Drive in a
+ * server; the UploadObservationPhoto job then moves it to Google Drive in a
  * tahun/bulan/tanggal folder and retries while Drive is unreachable.
  */
 class DrivePhotoStorage implements PhotoStorageInterface

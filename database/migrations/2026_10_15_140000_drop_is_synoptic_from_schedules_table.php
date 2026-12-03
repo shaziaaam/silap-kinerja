@@ -8,7 +8,7 @@ return new class extends Migration
 {
     /**
      * The "foto wajib di jam sinoptik UTC 00/03/06/09/12/15" rule was cancelled by the
-     * revision notes; mandatory photo slots now come from config('silap.foto_slots').
+     * revision notes; mandatory photo slots now come from config('skp.foto_slots').
      */
     public function up(): void
     {

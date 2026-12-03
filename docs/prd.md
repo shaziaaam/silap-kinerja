@@ -1,12 +1,12 @@
-# SILAP-Kinerja — Requirement & Keputusan Desain (Final)
+# skp-app — Requirement & Keputusan Desain (Final)
 
 > Dokumen ini menggabungkan SRS resmi dari mentor dengan seluruh hasil diskusi dan konfirmasi lanjutan. Kalau ada bagian yang bertentangan dengan SRS resmi, dokumen **ini yang berlaku**, karena mencerminkan keputusan terakhir yang sudah dikonsultasikan ke mentor.
 >
-> Acuan tertinggi adalah catatan revisi 9 Oktober 2026 (`revisi-silap-kinerja.md`, lihat `AGENTS.md`). Bila dokumen ini bertentangan dengan catatan revisi, catatan revisi yang berlaku.
+> Acuan tertinggi adalah catatan revisi 9 Oktober 2026 (`revisi-skp-app.md`, lihat `AGENTS.md`). Bila dokumen ini bertentangan dengan catatan revisi, catatan revisi yang berlaku.
 
 ## 1. Ringkasan Proyek
 
-- **Nama:** SILAP-Kinerja (Sistem Integrasi Laporan Pengamatan dan Bukti Dukung SKP)
+- **Nama:** skp-app (Sasaran Kinerja Pegawai: pencatatan observasi cuaca dan bukti dukung SKP)
 - **Konteks:** proyek magang di Stasiun Klimatologi Jawa Tengah, bagian pengamatan dan pelaporan.
 - **Tujuan:** mengganti web lama (yang cuma berisi dropdown jenis laporan, dropdown observer, dan upload CSV) dengan sistem yang mencatat observasi cuaca per parameter, memvalidasinya, dan otomatis menghasilkan lampiran bukti dukung SKP triwulanan.
 
@@ -59,12 +59,12 @@ Catatan: tabel `aws_data` terpisah yang ada di SRS resmi **tidak dibuat** — li
 
 - **Foto Kegiatan:** Wajib hanya pada 2 slot per hari: **07.00 WIB** (shift pagi) dan **17.00 WIB** (shift siang). Slot jam lain tanpa field foto. Aturan lama jam sinoptik UTC 00/03/06/09/12/15 dibatalkan.
 - **Persetujuan (Approval):** Penyelia meng-ACC **hanya per triwulan** per pegawai. Aksi per entri observasi hanya untuk mengembalikan dengan catatan revisi (tidak ada ACC per entri). ACC triwulan diblokir jika pegawai masih memiliki observasi berstatus revisi (`revision`). Setelah ACC, data terkunci untuk semua peran; hanya admin yang dapat membuka kunci satu triwulan (dengan alasan tercatat), lalu penyelia meng-ACC ulang.
-- **Validasi Fisika:** dicek di form dan di server (`App\Services\ObservationRules`, aturan di `config/silap.php` bagian `aturan_fisika`):
+- **Validasi Fisika:** dicek di form dan di server (`App\Services\ObservationRules`, aturan di `config/skp.php` bagian `aturan_fisika`):
   - Suhu bola basah ≤ suhu bola kering (sangkar dan tiap ketinggian Assman); suhu minimum ≤ suhu maksimum (air open pan, AWS).
   - Batas wajar per parameter (misal arah angin 0–360°, okta 0–8 bilangan bulat, RH 0–100 %, Campbell-Stokes 0–1 jam per jam, curah hujan ≥ 0), juga untuk nilai AWS.
   - Counter angin, Piche, dan Gunn-Bellani tidak boleh lebih kecil dari pembacaan sebelumnya (kecuali field Sebelum diubah karena reset/isi ulang); penguapan open pan tidak boleh negatif.
   - Field dihitung app (Selisih, Penguapan open pan, Penguapan Piche, intensitas Gunn-Bellani) selalu dihitung ulang di server.
-- **Penyimpanan Foto:** `PhotoStorageInterface` (`PHOTO_DISK=local` saat development, `drive` saat produksi). Foto disimpan dulu di disk privat server (`storage/app/private/foto_observasi/tahun/bulan/tanggal`), lalu job `UploadObservationPhoto` memindahkannya ke Shared Drive dengan struktur folder yang sama dan mencoba ulang bila gagal; perintah terjadwal `silap:unggah-foto-tertunda` (tiap jam) mengantrekan ulang foto yang masih tertunda. Foto tidak punya URL publik, selalu dibuka lewat rute yang memeriksa hak akses.
+- **Penyimpanan Foto:** `PhotoStorageInterface` (`PHOTO_DISK=local` saat development, `drive` saat produksi). Foto disimpan dulu di disk privat server (`storage/app/private/foto_observasi/tahun/bulan/tanggal`), lalu job `UploadObservationPhoto` memindahkannya ke Shared Drive dengan struktur folder yang sama dan mencoba ulang bila gagal; perintah terjadwal `skp:unggah-foto-tertunda` (tiap jam) mengantrekan ulang foto yang masih tertunda. Foto tidak punya URL publik, selalu dibuka lewat rute yang memeriksa hak akses.
 - **Laporan:** Luaran laporan hanya dua, keduanya PDF: (1) laporan per jam/slot pengamatan dan (2) laporan per triwulan (bukti dukung SKP). Laporan bulanan dan export CSV ditiadakan (keputusan 17 Oktober 2026). Total curah hujan harian hanya tampil di halaman (dashboard), dihitung mulai slot 07.00. Pengamat hanya dapat mengunduh PDF per jam dan PDF triwulan miliknya sendiri; penyelia dan admin dapat mengunduh PDF semua pegawai per orang, atau paket ZIP berisi PDF triwulan semua pegawai (ZIP hanya untuk penyelia dan admin). Laporan triwulan tersedia setelah triwulan di-ACC. PDF per slot meniru tata letak tab FDIH BMKGSoft v2 (dengan nomor urut ketik) dan bisa diunduh tanpa menunggu ACC. PDF triwulan memuat kop BMKG, ringkasan performa, tabel dua baris per entri, tanda tangan pegawai dan penyelia, serta lampiran per shift (gambar laporan kondisi cuaca + foto kegiatan); hanya data Approved.
 - **Format Form Nasional:** Kartu 1–7 (tab FDIH) aktif pada slot AGM1B (07.30, 13.30, 17.30 WIB). Kartu 8 aktif pada jam penuh (16 slot) dan harian 07.00 WIB.
 - **Nilai 9999:** Data tidak diukur atau dinonaktifkan (seperti suhu tanah 2 cm) disimpan NULL di database, dicetak `9999` di PDF.

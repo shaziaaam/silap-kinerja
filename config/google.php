@@ -3,11 +3,11 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Google Workspace Shared Drive Configuration
+    | Google Drive Configuration
     |--------------------------------------------------------------------------
     |
     | Configuration for storing observation evidence photos using Google Drive API
-    | with Service Account as Content Manager on the institutional Shared Drive.
+    | via Service Account (Content Manager on the institutional Shared Drive) or via OAuth on a personal My Drive (scope drive.file).
     |
     */
 
@@ -24,11 +24,12 @@ return [
     // Shared Drive (Team Drive) ID where the service account is a member (Content manager)
     'shared_drive_id' => env('GOOGLE_DRIVE_SHARED_DRIVE_ID'),
 
-    // Specific Folder ID inside the Shared Drive to store photos (defaults to Shared Drive root if empty)
+    // Specific Folder ID to store photos (defaults to the Shared Drive root / My Drive root if empty).
+    // With OAuth drive.file leave empty: the app only sees folders it created itself.
     'folder_id' => env('GOOGLE_DRIVE_FOLDER_ID'),
 
     // Mandatory parameter for Shared Drives operations
-    'supports_all_drives' => env('GOOGLE_DRIVE_SUPPORTS_ALL_DRIVES', true),
+    'supports_all_drives' => filter_var(env('GOOGLE_DRIVE_SUPPORTS_ALL_DRIVES', true), FILTER_VALIDATE_BOOLEAN),
 
     // OAuth 2.0 credentials for personal My Drive (used when Service Account is not set)
     'oauth_client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),

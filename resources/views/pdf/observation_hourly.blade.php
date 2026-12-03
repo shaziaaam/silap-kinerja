@@ -4,12 +4,30 @@
     <meta charset="utf-8">
     <title>Laporan Pengamatan Cuaca - BMKG</title>
     <style>
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: normal;
+            src: url('{{ str_replace('\\', '/', resource_path('fonts/Inter-Regular.ttf')) }}') format('truetype');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: bold;
+            src: url('{{ str_replace('\\', '/', resource_path('fonts/Inter-Bold.ttf')) }}') format('truetype');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: italic;
+            font-weight: normal;
+            src: url('{{ str_replace('\\', '/', resource_path('fonts/Inter-Italic.ttf')) }}') format('truetype');
+        }
         @page { size: A4 portrait; margin: 12mm 12mm 14mm 12mm; }
-        body { font-family: 'Times New Roman', Times, serif; font-size: 11px; color: #1e293b; margin: 0; }
+        body { font-family: 'Inter', Arial, Helvetica, sans-serif; font-size: 11px; color: #1e293b; margin: 0; }
 
         .kop-wrap { border-bottom: 2.5px solid #000000; padding-bottom: 7px; }
         .kop-line2 { border-bottom: 0.75px solid #000000; margin-top: 2px; margin-bottom: 18px; }
-        .kop { width: 100%; border-collapse: collapse; font-family: Helvetica, Arial, sans-serif; }
+        .kop { width: 100%; border-collapse: collapse; font-family: 'Inter', Arial, Helvetica, sans-serif; }
         .kop td { vertical-align: middle; }
         .kop .logo { width: 82px; padding-left: 20px; padding-right: 6px; text-align: right; }
         .kop .logo img { width: 56px; height: auto; display: block; margin-left: auto; }
@@ -116,21 +134,19 @@
         <thead>
             <tr>
                 <th style="width:6%">No</th>
-                <th style="width:40%">Parameter</th>
-                <th style="width:13%">Nilai</th>
+                <th style="width:44%">Parameter</th>
+                <th style="width:16%">Nilai</th>
                 <th style="width:10%">Satuan</th>
-                <th style="width:17%">Nilai AWS</th>
                 <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
         @foreach($kelompok as $k => $daftar)
-            <tr class="kartu"><td colspan="6">{{ $judulKartu[$k] ?? 'Kartu ' . $k }}</td></tr>
+            <tr class="kartu"><td colspan="5">{{ $judulKartu[$k] ?? 'Kartu ' . $k }}</td></tr>
             @foreach($daftar as $p)
                 @php
                     $no++;
                     $manual = $nilai[$p->kode]['manual'] ?? null;
-                    $aws = $nilai[$p->kode]['aws'] ?? null;
                     $ada = $manual !== null && $manual !== '';
                     $teksBebas = in_array($p->tipe_input, ['text', 'select'], true);
 
@@ -150,19 +166,12 @@
                         $isi = $teksBebas ? '<span class="na">&ndash;</span>' : '<span class="na">9999</span>';
                         $ket = $teksBebas ? 'Kosong' : 'Tidak diukur'; $kelasKet = '';
                     }
-
-                    $isiAws = ($aws === null || $aws === '') ? '<span class="na">&ndash;</span>'
-                        : e($aws) . ' <span class="ket">' . e($p->kode_aws) . '</span>';
-                    if ($p->kode_aws === 'WS_meas' && is_numeric($aws)) {
-                        $isiAws .= '<br><span class="ket">= ' . number_format((float) $aws * 1.94384, 1, '.', '') . ' knot</span>';
-                    }
                 @endphp
                 <tr>
                     <td class="c">{{ $no }}</td>
                     <td>{{ $p->label }}</td>
                     <td class="nilai">{!! $isi !!}</td>
                     <td class="c">{{ $teksBebas ? '' : $p->satuan }}</td>
-                    <td class="c">{!! $isiAws !!}</td>
                     <td class="ket {{ $kelasKet }}">{{ $ket }}</td>
                 </tr>
             @endforeach
@@ -172,7 +181,7 @@
 
     <div class="legend">
         <b>Keterangan:</b> Diketik = salin ke form nasional sesuai urutan nomor &middot; Otomatis (nasional) = dihitung sistem nasional, tidak perlu diketik &middot;
-        Dihitung, cek = dihitung aplikasi untuk mencocokkan &middot; Bacaan sebelumnya = terisi dari pembacaan terakhir &middot; 9999 = tidak diukur &middot; nilai AWS dibaca dari monitor AWS.
+        Dihitung, cek = dihitung aplikasi untuk mencocokkan &middot; Bacaan sebelumnya = terisi dari pembacaan terakhir &middot; 9999 = tidak diukur.
     </div>
 
     <table class="ttd">

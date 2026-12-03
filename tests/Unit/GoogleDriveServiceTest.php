@@ -12,6 +12,9 @@ class GoogleDriveServiceTest extends TestCase
         config([
             'google.service_account_path' => null,
             'google.service_account_json' => null,
+            'google.oauth_client_id' => null,
+            'google.oauth_client_secret' => null,
+            'google.oauth_refresh_token' => null,
         ]);
 
         $service = new GoogleDriveService();

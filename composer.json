@@ -1,11 +1,11 @@
 {
-    "name": "bmkg/silap-kinerja",
+    "name": "bmkg/skp-app",
     "type": "project",
     "description": "Aplikasi Web Pencatatan Observasi Cuaca & Bukti Dukung SKP BMKG Stasiun Klimatologi Jawa Tengah",
-    "keywords": ["laravel", "inertia", "bmkg", "silap-kinerja"],
+    "keywords": ["laravel", "inertia", "bmkg", "skp-app"],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
         "google/apiclient": "^2.20",
         "inertiajs/inertia-laravel": "^2.0 || ^3.0",

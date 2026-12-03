@@ -121,18 +121,6 @@ class PdfPhotoService
 
     protected function bytesFor(string $ref): ?string
     {
-        $bytes = $this->storage->get($ref);
-        if ($bytes !== null) {
-            return $bytes;
-        }
-
-        // Legacy rows store a public-disk path in foto_path instead of photo_ref.
-        $relative = ltrim(str_replace('/storage/', '', $ref), '/');
-        if (Storage::disk('public')->exists($relative)) {
-            return Storage::disk('public')->get($relative);
-        }
-
-        $absolute = public_path($ref);
-        return is_file($absolute) ? (file_get_contents($absolute) ?: null) : null;
+        return $this->storage->get($ref);
     }
 }
