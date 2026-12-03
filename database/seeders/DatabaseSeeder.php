@@ -19,13 +19,13 @@ class DatabaseSeeder extends Seeder
         $users = [
             [
                 'nip' => 'A001',
-                'nama' => 'Admin SILAP BMKG',
+                'nama' => 'Admin',
                 'email' => 'admin@bmkg.go.id',
                 'role' => 'admin',
             ],
             [
                 'nip' => 'P001',
-                'nama' => 'Richardus Teguh Prayitno',
+                'nama' => 'Richardus Teguh Prayitno, S.Kom.',
                 'email' => 'teguh@bmkg.go.id',
                 'role' => 'penyelia',
             ],
@@ -37,13 +37,13 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nip' => 'P003',
-                'nama' => 'Edy Susanto',
+                'nama' => 'Edy Susanto, SP',
                 'email' => 'edy@bmkg.go.id',
                 'role' => 'pengamat',
             ],
             [
                 'nip' => 'P004',
-                'nama' => 'Eko Taufiq Suharmanto',
+                'nama' => 'Eko Taufiq Suharmanto, S.T., M.Kom.',
                 'email' => 'eko@bmkg.go.id',
                 'role' => 'pengamat',
             ],
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nip' => 'P007',
-                'nama' => 'Shandy Al Mughozali',        
+                'nama' => 'Shandy Al Mughozali, S.Tr.',        
                 'email' => 'shandy@bmkg.go.id',
                 'role' => 'pengamat',
             ],

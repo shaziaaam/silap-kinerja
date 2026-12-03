@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Head, useForm, router, usePage } from '@inertiajs/react';
 import Sidebar from '../../Components/Sidebar';
 import { CheckCircle, XCircle, Eye, AlertCircle, AlertTriangle, MessageSquare, CheckCheck, Camera, ShieldCheck, Filter, Unlock, Lock } from 'lucide-react';
@@ -70,12 +71,12 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
     };
 
     return (
-        <Sidebar toast={false}>
-            <Head title="Validasi & ACC Triwulan Penyelia - SILAP-Kinerja" />
+        <>
+            <Head title="Validasi & ACC Triwulan Penyelia - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
-                {unlockTarget && (
-                    <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+                {unlockTarget && createPortal(
+                    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
                         <form onSubmit={submitUnlock} className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
                             <div className="flex items-start space-x-3">
                                 <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
@@ -110,7 +111,8 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                 </button>
                             </div>
                         </form>
-                    </div>
+                    </div>,
+                    document.body
                 )}
 
                 {/* Header & Filter Triwulan */}
@@ -124,14 +126,14 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                         </p>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
                         <div className="flex items-center space-x-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-xs w-full sm:w-auto justify-between sm:justify-start">
                             <div className="flex items-center space-x-2">
                                 <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                 <select
                                     value={filterTahun}
                                     onChange={(e) => handleFilterChange(e.target.value, filterTriwulan)}
-                                    className="text-xs font-bold text-slate-700 bg-transparent outline-none cursor-pointer py-1"
+                                    className="text-xs font-bold text-slate-700 bg-transparent border-0 focus:ring-0 outline-none cursor-pointer py-1 pr-6"
                                 >
                                     {[2025, 2026, 2027].map(t => (
                                         <option key={t} value={t}>{t}</option>
@@ -142,7 +144,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                             <select
                                 value={filterTriwulan}
                                 onChange={(e) => handleFilterChange(filterTahun, e.target.value)}
-                                className="text-xs font-bold text-slate-700 bg-transparent outline-none cursor-pointer py-1"
+                                className="text-xs font-bold text-slate-700 bg-transparent border-0 focus:ring-0 outline-none cursor-pointer py-1 pr-6"
                             >
                                 <option value="T1">Triwulan 1 (Jan–Mar)</option>
                                 <option value="T2">Triwulan 2 (Apr–Jun)</option>
@@ -155,7 +157,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                         <button
                             type="button"
                             onClick={handleApproveAll}
-                            className="w-full sm:w-auto justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 sm:py-2 rounded-xl transition flex items-center space-x-1.5 shadow-xs cursor-pointer min-h-[40px]"
+                            className="w-full sm:w-auto h-10 justify-center bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold px-4 rounded-xl transition inline-flex items-center gap-2 shadow-xs cursor-pointer whitespace-nowrap shrink-0"
                         >
                             <CheckCheck className="w-4 h-4" />
                             <span>Setujui Semua Triwulan</span>
@@ -202,15 +204,15 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                     </div>
                                     <div>
                                         {q.status_acc === 'approved' ? (
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                            <span className="text-[11px] font-bold text-emerald-600">
                                                 ✓ Disetujui
                                             </span>
                                         ) : q.revision_count > 0 ? (
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                                            <span className="text-[11px] font-bold text-rose-600">
                                                 Ada Revisi
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                            <span className="text-[11px] font-bold text-amber-600">
                                                 Menunggu ACC
                                             </span>
                                         )}
@@ -227,7 +229,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                         <div className="space-x-1 font-medium text-slate-700">
                                             <span>{q.pending_count} pending</span>
                                             {q.revision_count > 0 && (
-                                                <span className="text-rose-700 font-bold bg-rose-100 px-1 py-0.2 rounded">
+                                                <span className="text-rose-700 font-bold">
                                                     {q.revision_count} rev
                                                 </span>
                                             )}
@@ -235,12 +237,12 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                     </div>
                                     <div>
                                         <span className="text-[10px] text-slate-400 block uppercase font-medium">Foto 07.00 &amp; 17.00</span>
-                                        <div className="flex items-center space-x-1 mt-0.5">
-                                            <span className="inline-flex items-center space-x-0.5 font-semibold text-sky-800 bg-sky-50 px-1.5 py-0.5 rounded text-[10px] border border-sky-200">
+                                        <div className="flex items-center space-x-2 mt-0.5">
+                                            <span className="inline-flex items-center space-x-0.5 font-semibold text-sky-700 text-[11px]">
                                                 <Camera className="w-2.5 h-2.5 text-sky-600" />
                                                 <span>07: {q.foto_07_count}</span>
                                             </span>
-                                            <span className="inline-flex items-center space-x-0.5 font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded text-[10px] border border-amber-200">
+                                            <span className="inline-flex items-center space-x-0.5 font-semibold text-amber-700 text-[11px]">
                                                 <Camera className="w-2.5 h-2.5 text-amber-600" />
                                                 <span>17: {q.foto_17_count}</span>
                                             </span>
@@ -249,7 +251,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                     <div>
                                         <span className="text-[10px] text-slate-400 block uppercase font-medium">Foto Galeri</span>
                                         {q.foto_galeri_count > 0 ? (
-                                            <span className="inline-flex items-center space-x-1 font-semibold text-orange-800 bg-orange-50 px-1.5 py-0.5 rounded text-[10px] border border-orange-200 mt-0.5">
+                                            <span className="inline-flex items-center space-x-1 font-semibold text-orange-700 text-[11px] mt-0.5">
                                                 <AlertTriangle className="w-2.5 h-2.5 text-orange-600" />
                                                 <span>{q.foto_galeri_count} darurat</span>
                                             </span>
@@ -329,13 +331,13 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                             {q.total_obs} slot
                                         </td>
                                         <td className="px-4 py-3.5 text-center">
-                                            <span className="inline-flex items-center space-x-1 font-semibold text-sky-800 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200 text-[11px]">
+                                            <span className="inline-flex items-center gap-1 font-semibold text-sky-600 text-xs">
                                                 <Camera className="w-3 h-3 text-sky-600" />
                                                 <span>{q.foto_07_count}</span>
                                             </span>
                                         </td>
                                         <td className="px-4 py-3.5 text-center">
-                                            <span className="inline-flex items-center space-x-1 font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 text-[11px]">
+                                            <span className="inline-flex items-center gap-1 font-semibold text-amber-600 text-xs">
                                                 <Camera className="w-3 h-3 text-amber-600" />
                                                 <span>{q.foto_17_count}</span>
                                             </span>
@@ -344,7 +346,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                             {q.foto_galeri_count > 0 ? (
                                                 <span
                                                     title="Foto dipilih dari galeri: koordinat & waktu pada watermark adalah saat unggah, bukan saat pemotretan."
-                                                    className="inline-flex items-center space-x-1 font-semibold text-orange-800 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200 text-[11px]"
+                                                    className="inline-flex items-center gap-1 font-semibold text-orange-600 text-xs"
                                                 >
                                                     <AlertTriangle className="w-3 h-3 text-orange-600" />
                                                     <span>{q.foto_galeri_count}</span>
@@ -357,7 +359,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                             <div className="space-x-1.5 font-medium">
                                                 <span className="text-slate-600">{q.pending_count} pending</span>
                                                 {q.revision_count > 0 && (
-                                                    <span className="text-rose-700 font-bold bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
+                                                    <span className="text-rose-700 font-bold">
                                                         {q.revision_count} revisi
                                                     </span>
                                                 )}
@@ -365,15 +367,15 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                         </td>
                                         <td className="px-4 py-3.5 text-center">
                                             {q.status_acc === 'approved' ? (
-                                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                                <span className="text-xs font-bold text-emerald-600 whitespace-nowrap">
                                                     ✓ Disetujui (Approved)
                                                 </span>
                                             ) : q.revision_count > 0 ? (
-                                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                                                <span className="text-xs font-bold text-rose-600 whitespace-nowrap">
                                                     Ada Catatan Revisi
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                                <span className="text-xs font-bold text-amber-600 whitespace-nowrap">
                                                     Menunggu ACC
                                                 </span>
                                             )}
@@ -447,10 +449,10 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                                 <div className="text-[11px] text-slate-500 font-mono">NIP: {obs.user?.nip}</div>
                                             </div>
                                             <div className="flex flex-col items-end gap-1">
-                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${obs.status_approval === 'revision' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
+                                                <span className={`text-[11px] font-bold ${obs.status_approval === 'revision' ? 'text-rose-700' : 'text-amber-700'}`}>
                                                     {obs.status_approval === 'revision' ? 'Sedang Revisi' : 'Pending'}
                                                 </span>
-                                                <span className={`px-2 py-0.2 rounded-full text-[9px] font-bold uppercase ${obs.status_pengamatan === 'lengkap' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+                                                <span className={`text-[10px] font-bold uppercase ${obs.status_pengamatan === 'lengkap' ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                     {obs.status_pengamatan}
                                                 </span>
                                                 {obs.alasan_batal && (
@@ -548,7 +550,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-3.5 whitespace-nowrap">
-                                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${obs.status_pengamatan === 'lengkap' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
+                                                    <span className={`text-[11px] font-bold uppercase ${obs.status_pengamatan === 'lengkap' ? 'text-emerald-700' : 'text-rose-700'}`}>
                                                         {obs.status_pengamatan}
                                                     </span>
                                                     {obs.alasan_batal && (
@@ -558,7 +560,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3.5 whitespace-nowrap">
-                                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${obs.status_approval === 'revision' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
+                                                    <span className={`text-[11px] font-bold ${obs.status_approval === 'revision' ? 'text-rose-700' : 'text-amber-700'}`}>
                                                         {obs.status_approval === 'revision' ? 'Sedang Revisi' : 'Pending Tinjauan'}
                                                     </span>
                                                 </td>
@@ -568,7 +570,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                                             href={route('observations.photo', obs.id)}
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="inline-flex items-center space-x-1 text-sky-600 hover:text-sky-800 font-semibold text-xs hover:underline cursor-pointer"
+                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold text-xs transition-colors cursor-pointer"
                                                         >
                                                             <Eye className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                                                             <span>Lihat Foto ({jw})</span>
@@ -615,7 +617,7 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                 </div>
 
                 {/* Modal Catatan Revisi */}
-                {selectedObs && (
+                {selectedObs && createPortal(
                     <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
                         <div className="bg-white border border-sky-100 rounded-2xl p-4 sm:p-6 w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-xl">
                             <h3 className="font-extrabold text-base text-slate-900 mb-1 flex items-center space-x-2">
@@ -651,9 +653,10 @@ export default function ValidationQueue({ observations = { data: [] }, quarterSu
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </div>
-        </Sidebar>
+        </>
     );
 }

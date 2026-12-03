@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import Sidebar from '../../Components/Sidebar';
-import { Users, UserPlus, KeyRound, Pencil, Trash2, X, AlertTriangle } from 'lucide-react';
+import { Users, UserPlus, KeyRound, SquarePen as Pencil, Trash2, X, AlertTriangle } from 'lucide-react';
 
 export default function UserManagement({ users }) {
     const { auth } = usePage().props;
@@ -81,8 +81,8 @@ export default function UserManagement({ users }) {
     const inputClass = "w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs placeholder:text-xs focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200/50 transition outline-none font-medium";
 
     return (
-        <Sidebar>
-            <Head title="Kelola Pengguna - SILAP-Kinerja" />
+        <>
+            <Head title="Kelola Pengguna - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6">
                 <div>
@@ -190,7 +190,7 @@ export default function UserManagement({ users }) {
                                         <div className="font-bold text-slate-900 text-sm">{u.nama}</div>
                                         <div className="text-[11px] text-slate-500 font-mono">NIP: {u.nip}</div>
                                     </div>
-                                    <span className="uppercase font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md text-[10px]">
+                                    <span className="uppercase font-bold text-sky-700 text-[11px]">
                                         {u.role}
                                     </span>
                                 </div>
@@ -202,11 +202,11 @@ export default function UserManagement({ users }) {
                                     </div>
                                     <div>
                                         {u.must_change_password ? (
-                                            <span className="text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                                            <span className="text-amber-700 text-[11px] font-semibold">
                                                 Wajib Ganti Password
                                             </span>
                                         ) : (
-                                            <span className="text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                                            <span className="text-emerald-700 text-[11px] font-semibold">
                                                 Aktif &amp; Terverifikasi
                                             </span>
                                         )}
@@ -271,14 +271,14 @@ export default function UserManagement({ users }) {
                                         </td>
                                         <td className="px-5 py-4 font-medium text-slate-600">{u.nip}</td>
                                         <td className="px-5 py-4 text-slate-600">{u.email || '-'}</td>
-                                        <td className="px-5 py-4 uppercase font-bold text-sky-700">{u.role}</td>
+                                        <td className="px-5 py-4 uppercase font-semibold text-slate-700">{u.role}</td>
                                         <td className="px-5 py-4">
                                             {u.must_change_password ? (
-                                                <span className="text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap">
+                                                <span className="text-amber-700 text-xs font-semibold whitespace-nowrap">
                                                     Wajib Ganti Password
                                                 </span>
                                             ) : (
-                                                <span className="text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap">
+                                                <span className="text-emerald-700 text-xs font-semibold whitespace-nowrap">
                                                     Aktif &amp; Terverifikasi
                                                 </span>
                                             )}
@@ -505,6 +505,6 @@ export default function UserManagement({ users }) {
                     </div>
                 )}
             </div>
-        </Sidebar>
+        </>
     );
 }

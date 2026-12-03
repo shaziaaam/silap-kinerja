@@ -82,7 +82,7 @@ class DashboardTest extends TestCase
                 ->has('slotHariIni', 19)
                 ->where('kelengkapanHariIni.jamPenuh', ['terisi' => 1, 'total' => 16])
                 ->where('kelengkapanHariIni.agm1b', ['terisi' => 1, 'total' => 3])
-                ->where('slotBerikutnya.jam', '08:00')       // earliest due, still empty
+                ->where('slotBerikutnya.jam', '10:00')       // current slot at 10:15 WIB, still empty
                 ->has('perluDiperbaiki', 1)
                 ->where('perluDiperbaiki.0.catatan', 'TBB salah ketik')
                 ->where('shiftSekarang', 'pagi')

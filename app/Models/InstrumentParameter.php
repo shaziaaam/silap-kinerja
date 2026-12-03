@@ -38,14 +38,14 @@ class InstrumentParameter extends Model
         }
 
         if (is_array($jb)) {
-            if (in_array('AGM1B', $jb, true)) {
-                return $isAgm1bSlot;
+            if (in_array('AGM1B', $jb, true) && $isAgm1bSlot) {
+                return true;
             }
-            if (in_array('HARIAN_0700', $jb, true)) {
-                return $jam5 === '07:00';
+            if (in_array('HARIAN_0700', $jb, true) && $jam5 === '07:00') {
+                return true;
             }
-            if (in_array('JAM_PENUH', $jb, true)) {
-                return !$isAgm1bSlot;
+            if (in_array('JAM_PENUH', $jb, true) && !$isAgm1bSlot) {
+                return true;
             }
             $wibHour = (int) substr($jamWib, 0, 2);
             return in_array($wibHour, $jb, true);

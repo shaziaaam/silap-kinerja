@@ -62,7 +62,6 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
         foto_sumber: null,
     });
 
-    // Form panjang: setelah simpan gagal, bawa pengguna ke banner kesalahan agar alasannya terlihat.
     const bannerGalatRef = useRef(null);
     const kunciGalat = JSON.stringify(errors);
     useEffect(() => {
@@ -71,7 +70,6 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
         }
     }, [kunciGalat]);
 
-    // Daftar slot terisi dari server berlaku untuk `tanggalDipilih`; muat ulang saat tanggal diganti.
     useEffect(() => {
         if (!data.tanggal || data.tanggal === tanggalDipilih || (hariIni && data.tanggal > hariIni)) return;
         router.reload({
@@ -85,11 +83,11 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
 
     const selectedSchedule = schedules.find(s => String(s.id) === String(data.schedule_id));
     const jamWibStr = selectedSchedule ? selectedSchedule.jam_wib.substring(0, 5) : '07:00';
-    const isAgm1bSlot = ['07:30', '13:30', '17:30'].includes(jamWibStr);
+
     const isMandatoryPhoto = (settings.foto_slots || ['07:00', '17:00']).includes(jamWibStr);
 
     const { visibleParams, handleValueChange, issues } = useObservationFields({
-        instruments, data, setData, jamWibStr, aturanFisika,
+        instruments, data, setData, aturanFisika,
     });
 
     const submit = (e) => {
@@ -100,8 +98,8 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
     const inputClass = "w-full bg-white border border-slate-200 rounded-xl px-3 h-9 text-slate-900 text-xs outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200/50 transition font-medium";
 
     return (
-        <Sidebar>
-            <Head title="Input Observasi - SILAP-Kinerja" />
+        <>
+            <Head title="Input Observasi - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
                 <div className="flex items-center justify-between mb-6">
@@ -113,10 +111,7 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                             <ArrowLeft className="w-3.5 h-3.5" />
                             <span>Kembali ke Riwayat</span>
                         </Link>
-                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Form Observasi Cuaca (Form Nasional FDIH)</h1>
-                        <p className="text-slate-500 text-xs mt-0.5">
-                            Pencatatan 19 slot per hari (16 jam penuh 07:00–22:00 &amp; 3 slot AGM1B 07:30, 13:30, 17:30 WIB).
-                        </p>
+                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Input Observasi</h1>
                     </div>
                 </div>
 
@@ -134,26 +129,21 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                     </div>
                 )}
 
-                <form onSubmit={submit} className="space-y-6 sm:space-y-8">
-                    {/* Header Bagian 1: Slot & Tanggal */}
-                    <div className="bg-white border border-sky-100 rounded-2xl p-3.5 sm:p-6 shadow-sm space-y-5 sm:space-y-6">
+                <form onSubmit={submit} className="space-y-5 sm:space-y-6">
+                    <div className="bg-white border border-sky-100 rounded-2xl p-3.5 sm:p-6 shadow-sm space-y-4">
                         <h2 className="font-bold text-base text-slate-900 border-b border-sky-100 pb-3 flex flex-wrap items-center justify-between gap-2">
-                            <span>Informasi Pengamatan &amp; Slot</span>
-                            {isMandatoryPhoto ? (
-                                <span className="text-xs bg-amber-50 text-amber-800 border border-amber-300 font-bold px-3 py-1 rounded-full flex items-center space-x-1.5">
+                            <span>Tanggal &amp; Jam Pengamatan</span>
+                            {isMandatoryPhoto && (
+                                <span className="text-xs text-amber-700 font-bold flex items-center space-x-1.5">
                                     <Camera className="w-3.5 h-3.5" />
-                                    <span>Wajib Foto (Slot {jamWibStr} WIB)</span>
-                                </span>
-                            ) : (
-                                <span className="text-xs bg-slate-50 text-slate-600 border border-slate-200 font-medium px-3 py-1 rounded-full">
-                                    Tanpa Field Foto (Bukan 07.00 / 17.00)
+                                    <span>Wajib Foto ({jamWibStr} WIB)</span>
                                 </span>
                             )}
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Pengamatan</label>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal</label>
                                 <input
                                     type="date"
                                     value={data.tanggal}
@@ -165,7 +155,7 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Slot Jadwal Pengamatan</label>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Jam Pengamatan</label>
                                 <select
                                     value={data.schedule_id}
                                     onChange={(e) => setData('schedule_id', e.target.value)}
@@ -174,37 +164,16 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                                 >
                                     {schedules.map((s) => {
                                         const jw = s.jam_wib.substring(0, 5);
-                                        const isAgm = ['07:30', '13:30', '17:30'].includes(jw);
+                                        const ju = s.jam_utc ? s.jam_utc.substring(0, 5) : '';
                                         const isPhoto = ['07:00', '17:00'].includes(jw);
                                         return (
                                             <option key={s.id} value={s.id}>
-                                                Pukul {jw} WIB {isAgm ? '[AGM 1-B]' : '[Jam Penuh]'} {isPhoto ? '📷 Wajib Foto' : ''}{data.tanggal === tanggalDipilih && slotTerisi.map(String).includes(String(s.id)) ? ' ✓ sudah diisi' : ''}
+                                                {jw} WIB{ju ? ` (${ju} UTC)` : ''}{isPhoto ? ' · Wajib Foto' : ''}
                                             </option>
                                         );
                                     })}
                                 </select>
-                                <p className="text-[11px] text-slate-500 mt-1">
-                                    {isAgm1bSlot ? 'Slot AGM 1-B: field tab FDIH (kartu 1–7).' : 'Slot jam penuh: field di luar tab FDIH (kartu 8).'}
-                                </p>
                             </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Kondisi khusus <span className="font-normal text-slate-400">(opsional)</span>
-                            </label>
-                            <input
-                                type="text"
-                                value={data.catatan_kondisi}
-                                onChange={(e) => setData('catatan_kondisi', e.target.value)}
-                                maxLength={300}
-                                className={inputClass}
-                                placeholder="Contoh: hujan lebat dan petir, nilai dibaca dari AWS"
-                            />
-                            <p className="text-[11px] text-slate-500 mt-1">
-                                Isi bila tidak bisa ke taman alat. Catatan ini tampil untuk penyelia; foto pada slot 07.00 dan 17.00 tetap wajib.
-                            </p>
-                            {errors.catatan_kondisi && <p className="text-[11px] text-rose-600 mt-1 font-medium">{errors.catatan_kondisi}</p>}
                         </div>
                     </div>
 
@@ -215,20 +184,16 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                         issues={issues}
                         parameterOptions={parameterOptions}
                         jamWibStr={jamWibStr}
-                        />
+                    />
 
-                    {/* Part Foto Bukti Live: HANYA MUNCUL DI SLOT 07:00 & 17:00 */}
                     {isMandatoryPhoto && (
                         <div className="bg-white border border-sky-100 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
                             <h2 className="font-bold text-base text-slate-900 border-b border-sky-100 pb-3 flex flex-wrap items-center justify-between gap-2">
-                                <span>Foto Bukti Kegiatan (Kamera Langsung)</span>
-                                <span className="text-xs text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300 font-bold">
-                                    Slot Wajib Foto ({jamWibStr} WIB)
+                                <span>Foto Kegiatan</span>
+                                <span className="text-xs text-amber-700 font-bold">
+                                    {jamWibStr} WIB
                                 </span>
                             </h2>
-                            <p className="text-xs text-slate-500">
-                                Sesuai ketentuan, foto bukti pengamatan wajib diambil langsung dengan kamera pada slot 07.00 WIB (shift pagi) dan 17.00 WIB (shift siang). Bila tidak bisa ke taman alat (hujan lebat, petir, dll), ambil foto layar AWS atau foto Anda di depan monitor AWS. Foto dari galeri hanya untuk keadaan darurat dan akan ditandai untuk penyelia.
-                            </p>
 
                             <WatermarkCamera
                                 onCapture={(base64Image, sumber) => setData(prev => ({ ...prev, foto: base64Image, foto_sumber: sumber }))}
@@ -250,7 +215,6 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                         </div>
                     )}
 
-                    {/* Footer Actions: Kunci submit jika foto wajib belum diambil */}
                     <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
                         <Link
                             href={route('observations.index')}
@@ -271,6 +235,6 @@ export default function CreateObservation({ schedules = [], instruments = [], pa
                     </div>
                 </form>
             </div>
-        </Sidebar>
+        </>
     );
 }

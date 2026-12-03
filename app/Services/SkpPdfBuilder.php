@@ -100,7 +100,10 @@ class SkpPdfBuilder
      */
     public function ringkasan($approved): array
     {
-        $slotPerShift = Schedule::all()->groupBy('shift')->map->count();
+        static $slotPerShift = null;
+        if ($slotPerShift === null) {
+            $slotPerShift = Schedule::all()->groupBy('shift')->map->count();
+        }
         $shiftBertugas = $approved->groupBy(fn ($o) => Carbon::parse($o->tanggal)->format('Y-m-d') . '|' . $o->shift);
 
         $jadwal = $shiftBertugas->sum(fn ($obs, $kunci) => $slotPerShift[explode('|', $kunci)[1]] ?? 0);

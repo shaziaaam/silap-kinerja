@@ -43,8 +43,8 @@ function Angka({ label, nilai, sub, warna = 'slate' }) {
 
 function BadgeAcc({ status }) {
     return status === 'approved'
-        ? <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Sudah di-ACC</span>
-        : <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Belum di-ACC</span>;
+        ? <span className="text-[11px] font-bold text-emerald-600 whitespace-nowrap">Sudah di-ACC</span>
+        : <span className="text-[11px] font-bold text-amber-600 whitespace-nowrap">Belum di-ACC</span>;
 }
 
 // ---------------------------------------------------------------------------
@@ -255,15 +255,15 @@ function DashboardPenyelia(p) {
                                 </div>
                                 <div className="shrink-0">
                                     {s.statusAcc === 'approved' ? <BadgeAcc status="approved" />
-                                        : s.siapAcc ? <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Siap di-ACC</span>
-                                            : s.revisi ? <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Ada revisi</span>
+                                        : s.siapAcc ? <span className="text-[11px] font-bold text-sky-700 whitespace-nowrap">Siap di-ACC</span>
+                                            : s.revisi ? <span className="text-[11px] font-bold text-rose-700 whitespace-nowrap">Ada revisi</span>
                                                 : <span className="text-[10px] text-slate-400">Belum ada data</span>}
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
                                 <div className="bg-slate-50 rounded-xl p-2 border border-slate-100">
                                     <span className="text-[10px] text-slate-400 block font-medium">Kelengkapan</span>
-                                    <span className="font-bold text-sky-700 text-xs sm:text-sm">{String(s.kelengkapan).replace('.', ',')}%</span>
+                                    <span className="font-bold text-slate-800 text-xs sm:text-sm">{String(s.kelengkapan).replace('.', ',')}%</span>
                                 </div>
                                 <div className="bg-slate-50 rounded-xl p-2 border border-slate-100">
                                     <span className="text-[10px] text-slate-400 block font-medium">Foto Shift</span>
@@ -308,8 +308,8 @@ function DashboardPenyelia(p) {
                                     <td className={`px-4 py-2.5 text-center font-semibold ${s.fotoGaleri ? 'text-amber-700' : 'text-slate-400'}`}>{s.fotoGaleri || '–'}</td>
                                     <td className="px-4 py-2.5 text-center">
                                         {s.statusAcc === 'approved' ? <BadgeAcc status="approved" />
-                                            : s.siapAcc ? <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Siap di-ACC</span>
-                                                : s.revisi ? <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Ada revisi</span>
+                                            : s.siapAcc ? <span className="text-[11px] font-bold text-sky-700 whitespace-nowrap">Siap di-ACC</span>
+                                                : s.revisi ? <span className="text-[11px] font-bold text-rose-700 whitespace-nowrap">Ada revisi</span>
                                                     : <span className="text-[11px] text-slate-400">Belum ada data</span>}
                                     </td>
                                 </tr>
@@ -468,18 +468,14 @@ export default function Dashboard(props) {
     const peran = { pengamat: 'Pengamat', penyelia: 'Penyelia', admin: 'Admin' }[user.role] || user.role;
 
     return (
-        <Sidebar>
-            <Head title="Dashboard - SILAP-Kinerja" />
+        <>
+            <Head title="Dashboard - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
                 <div className="relative rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-sky-700 via-blue-700 to-sky-800 text-white shadow-sm overflow-hidden border border-sky-600/20">
                     <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/15 text-sky-100 border border-white/20 mb-2">
-                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                                <span>BMKG Staklim Jateng · {peran}</span>
-                            </div>
-                            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Halo, {user.nama}!</h1>
+                            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Halo, {(user?.nama || '').trim().split(/\s+/)[0]?.replace(/,+$/, '') || 'Pengguna'}!</h1>
                             <p className="text-xs text-sky-100 font-medium mt-0.5">
                                 {fmtTanggal(hariIni)}
                                 {user.role === 'pengamat' && props.slotBerikutnya && (
@@ -504,6 +500,6 @@ export default function Dashboard(props) {
                 {user.role === 'penyelia' && <DashboardPenyelia {...props} />}
                 {user.role === 'admin' && <DashboardAdmin {...props} />}
             </div>
-        </Sidebar>
+        </>
     );
 }

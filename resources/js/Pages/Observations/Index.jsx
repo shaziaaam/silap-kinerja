@@ -19,7 +19,7 @@ function FotoLink({ obs }) {
                 href={route('observations.photo', obs.id)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-sky-600 hover:text-sky-800 font-semibold text-xs hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold text-xs transition-colors cursor-pointer"
             >
                 <Eye className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                 <span>Lihat Foto</span>
@@ -32,7 +32,7 @@ function FotoLink({ obs }) {
 function StatusBadge({ obs }) {
     if (obs.status_approval === 'approved') {
         return (
-            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            <span className="inline-flex items-center space-x-1.5 text-emerald-700 text-xs font-bold">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Approved</span>
             </span>
@@ -40,7 +40,7 @@ function StatusBadge({ obs }) {
     }
     if (obs.status_approval === 'pending') {
         return (
-            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
+            <span className="inline-flex items-center space-x-1.5 text-amber-700 text-xs font-bold">
                 <Clock className="w-3.5 h-3.5 text-amber-600" />
                 <span>Menunggu Validasi</span>
             </span>
@@ -49,7 +49,7 @@ function StatusBadge({ obs }) {
     if (obs.status_approval === 'revision') {
         return (
             <div>
-                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                <span className="inline-flex items-center space-x-1.5 text-rose-700 text-xs font-bold">
                     <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
                     <span>Revisi</span>
                 </span>
@@ -66,37 +66,37 @@ function StatusBadge({ obs }) {
 
 function Aksi({ obs, isPengamat }) {
     return (
-        <div className="flex flex-wrap items-center md:justify-end gap-2">
+        <div className="flex items-center md:justify-end gap-1.5 whitespace-nowrap">
             {isPengamat && obs.status_approval === 'revision' && (
                 <Link
                     href={route('observations.edit', obs.id)}
-                    className="inline-flex items-center space-x-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-2xs"
+                    className="inline-flex items-center justify-center p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition"
                     title="Perbaiki Data Observasi Sesuai Catatan Revisi"
+                    aria-label="Perbaiki Data Observasi"
                 >
-                    <Edit className="w-3.5 h-3.5 text-rose-600" />
-                    <span>Perbaiki</span>
+                    <Edit className="w-4 h-4" />
                 </Link>
             )}
             {/* Belum divalidasi: salah ketik bisa dibetulkan sendiri tanpa menunggu dikembalikan penyelia */}
             {isPengamat && obs.status_approval === 'pending' && (
                 <Link
                     href={route('observations.edit', obs.id)}
-                    className="inline-flex items-center space-x-1.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-2xs"
+                    className="inline-flex items-center justify-center p-2 rounded-lg bg-white hover:bg-sky-50 text-slate-600 hover:text-sky-700 border border-slate-200 hover:border-sky-200 transition"
                     title="Ubah data observasi sebelum divalidasi penyelia"
+                    aria-label="Ubah Data Observasi"
                 >
-                    <Edit className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Ubah</span>
+                    <Edit className="w-4 h-4" />
                 </Link>
             )}
             <a
                 href={route('observations.pdf', obs.id)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                className="inline-flex items-center justify-center p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 hover:text-sky-700 border border-sky-200 transition"
                 title="Cetak PDF Observasi Per Jam"
+                aria-label="Cetak PDF"
             >
-                <FileText className="w-3.5 h-3.5 text-sky-600" />
-                <span>PDF</span>
+                <FileText className="w-4 h-4" />
             </a>
         </div>
     );
@@ -108,8 +108,8 @@ export default function ObservationIndex({ observations }) {
     const cleanDate = (tanggal) => (typeof tanggal === 'string' ? tanggal.split('T')[0] : tanggal);
 
     return (
-        <Sidebar>
-            <Head title="Riwayat Observasi - SILAP-Kinerja" />
+        <>
+            <Head title="Riwayat Observasi - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -141,11 +141,11 @@ export default function ObservationIndex({ observations }) {
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
                                                 <div className="font-bold text-slate-900 text-sm">{cleanDate(obs.tanggal)}</div>
-                                                <div className="text-[11px] text-sky-700 font-medium">
+                                                <div className="text-[11px] text-slate-500 font-medium">
                                                     Pukul {obs.schedule?.jam_wib?.substring(0, 5)} WIB ({obs.schedule?.jam_utc?.substring(0, 5)} UTC)
                                                 </div>
                                             </div>
-                                            <span className="shrink-0 text-[11px] font-bold text-slate-600 bg-slate-100 rounded-lg px-2 py-1">
+                                            <span className="shrink-0 text-[11px] font-bold text-slate-600">
                                                 {shift.name}
                                             </span>
                                         </div>
@@ -177,7 +177,7 @@ export default function ObservationIndex({ observations }) {
                                     <th className="px-5 py-3.5 whitespace-nowrap">Pengamat (Penginput)</th>
                                     <th className="px-5 py-3.5 whitespace-nowrap">Bukti Foto</th>
                                     <th className="px-5 py-3.5 whitespace-nowrap">Status Approval</th>
-                                    <th className="px-5 py-3.5 whitespace-nowrap text-right">Cetak PDF</th>
+                                    <th className="px-5 py-3.5 whitespace-nowrap text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-sky-50">
@@ -188,7 +188,7 @@ export default function ObservationIndex({ observations }) {
                                             <tr key={obs.id} className="hover:bg-sky-50/40 transition">
                                                 <td className="px-5 py-4 whitespace-nowrap">
                                                     <div className="font-bold text-slate-900">{cleanDate(obs.tanggal)}</div>
-                                                    <div className="text-[11px] text-sky-700 font-medium">
+                                                    <div className="text-[11px] text-slate-500 font-medium">
                                                         Pukul {obs.schedule?.jam_wib?.substring(0, 5)} WIB ({obs.schedule?.jam_utc?.substring(0, 5)} UTC)
                                                     </div>
                                                 </td>
@@ -256,6 +256,6 @@ export default function ObservationIndex({ observations }) {
                     )}
                 </div>
             </div>
-        </Sidebar>
+        </>
     );
 }

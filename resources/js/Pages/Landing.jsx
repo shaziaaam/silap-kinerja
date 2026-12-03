@@ -4,7 +4,9 @@ import {
     Radio,
     ShieldCheck,
     FileText,
-    ArrowRight,
+    LogIn,
+    LayoutDashboard,
+    ArrowDown,
     CheckCircle2,
     Menu,
     X,
@@ -17,7 +19,7 @@ import {
     Clock,
     Camera
 } from 'lucide-react';
-import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -53,8 +55,6 @@ export default function Landing() {
     const { auth } = usePage().props || {};
     const user = auth?.user;
 
-    const { scrollYProgress } = useScroll();
-    const progressX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
     const [scrolled, setScrolled] = useState(false);
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -71,24 +71,33 @@ export default function Landing() {
 
     const scrollToSection = (e, id) => {
         if (e) e.preventDefault();
+        const wasMobileOpen = mobileMenuOpen;
         setMobileMenuOpen(false);
 
-        const element = document.getElementById(id);
-        if (!element) return;
+        const doScroll = () => {
+            const element = document.getElementById(id);
+            if (!element) return;
 
-        navLock.current.active = true;
-        clearTimeout(navLock.current.timer);
-        navLock.current.timer = setTimeout(unlockNav, 1400);
+            navLock.current.active = true;
+            clearTimeout(navLock.current.timer);
+            navLock.current.timer = setTimeout(unlockNav, 1400);
 
-        const navHeight = window.innerWidth < 640 ? 74 : NAV_OFFSET;
-        const elementTop = element.getBoundingClientRect().top + window.scrollY;
-        const targetY = Math.max(0, elementTop - navHeight);
+            const navHeight = window.innerWidth < 640 ? 74 : NAV_OFFSET;
+            const elementTop = element.getBoundingClientRect().top + window.scrollY;
+            const targetY = Math.max(0, elementTop - navHeight);
 
-        window.scrollTo({
-            top: targetY,
-            behavior: 'smooth',
-        });
-        setActiveSection(id);
+            window.scrollTo({
+                top: targetY,
+                behavior: 'smooth',
+            });
+            setActiveSection(id);
+        };
+
+        if (wasMobileOpen) {
+            setTimeout(doScroll, 120);
+        } else {
+            doScroll();
+        }
     };
 
     // Scroll spy: section aktif = yang terakhir melewati garis di bawah navbar.
@@ -112,7 +121,10 @@ export default function Landing() {
         const onScroll = () => {
             if (!frame) frame = requestAnimationFrame(update);
         };
-        const onUserScroll = () => unlockNav(); // pengguna mengambil alih scroll
+        const onUserScroll = (ev) => {
+            if (ev?.target?.closest && ev.target.closest('header')) return;
+            unlockNav(); // pengguna mengambil alih scroll
+        };
 
         update();
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -132,7 +144,7 @@ export default function Landing() {
     const FAQ_ITEMS = [
         {
             q: "Bagaimana cara memperoleh akun?",
-            a: "Akun dibuat oleh Administrator stasiun. SILAP-Kinerja adalah sistem internal dan tidak menyediakan pendaftaran mandiri. Login memakai NIP atau email."
+            a: "Akun dibuat oleh Administrator stasiun. Sistem Sasaran Kinerja Pegawai (SKP) ini adalah portal internal dan tidak menyediakan pendaftaran mandiri. Login memakai NIP atau email."
         },
         {
             q: "Apa yang terjadi ketika data pengamatan perlu direvisi?",
@@ -140,7 +152,7 @@ export default function Landing() {
         },
         {
             q: "Kapan foto bukti observasi wajib dilampirkan?",
-            a: "Hanya 2 kali sehari: pukul 07.00 WIB (shift pagi) dan 17.00 WIB (shift siang). Foto diambil langsung lewat kamera aplikasi dengan geotag otomatis (lokasi, koordinat, tanggal dan jam), lalu disimpan ke Google Drive instansi. Unggah dari galeri hanya untuk keadaan darurat dan ditandai untuk penyelia."
+            a: "Hanya 2 kali sehari: pukul 07.00 WIB (shift pagi) dan 17.00 WIB (shift siang). Foto diambil langsung lewat kamera aplikasi dengan geotag otomatis (lokasi, koordinat, tanggal dan jam), lalu bersama gambar laporan shift berformat WebP diarsipkan ke Google Drive. Unggah dari galeri hanya untuk keadaan darurat dan ditandai untuk penyelia."
         },
         {
             q: "Bagaimana berkas bukti dukung SKP triwulan dapat diunduh?",
@@ -155,7 +167,7 @@ export default function Landing() {
     return (
         <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-white text-[#2B3F5C] font-sans antialiased selection:bg-[#168BC5] selection:text-white overflow-x-clip">
-            <Head title="SILAP-Kinerja | Stasiun Klimatologi Jawa Tengah" />
+            <Head title="Sasaran Kinerja Pegawai - Stasiun Klimatologi Jawa Tengah" />
 
             {/* --- NAVBAR --- */}
             <motion.header
@@ -166,10 +178,6 @@ export default function Landing() {
                     scrolled ? 'bg-white/95 shadow-md shadow-[#102B4E]/8' : 'bg-white/95'
                 }`}
             >
-                <motion.div
-                    style={{ scaleX: progressX }}
-                    className="absolute bottom-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-[#102B4E] via-[#168BC5] to-[#8FD0F2]"
-                />
                 <div className={`max-w-[1240px] mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between transition-[height] duration-300 ease-out ${
                     scrolled ? 'h-[58px] sm:h-[62px]' : 'h-[66px] sm:h-[72px]'
                 }`}>
@@ -186,7 +194,7 @@ export default function Landing() {
                         />
                         <div className="flex flex-col min-w-0">
                             <span className="font-extrabold text-[15px] sm:text-[17px] text-[#102B4E] leading-tight tracking-tight">
-                                SILAP-Kinerja
+                                Sasaran Kinerja Pegawai
                             </span>
                             <span className="text-[10px] sm:text-[12px] font-semibold text-[#168BC5] leading-tight truncate">
                                 Stasiun Klimatologi Jawa Tengah
@@ -237,7 +245,7 @@ export default function Landing() {
                                 className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#102B4E] via-[#0E5284] to-[#168BC5] text-white text-[14px] font-bold shadow-sm shadow-[#102B4E]/20 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:from-[#0B213D] hover:via-[#105F99] hover:to-[#1A9BE0] hover:shadow-md hover:shadow-[#168BC5]/25 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
                             >
                                 <span>Buka Dashboard</span>
-                                <ArrowRight className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" />
+                                <LayoutDashboard className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105" />
                             </Link>
                         ) : (
                             <Link
@@ -245,7 +253,7 @@ export default function Landing() {
                                 className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#102B4E] via-[#0E5284] to-[#168BC5] text-white text-[14px] font-bold shadow-sm shadow-[#102B4E]/20 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:from-[#0B213D] hover:via-[#105F99] hover:to-[#1A9BE0] hover:shadow-md hover:shadow-[#168BC5]/25 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
                             >
                                 <span>Login</span>
-                                <ArrowRight className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" />
+                                <LogIn className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5" />
                             </Link>
                         )}
                     </div>
@@ -312,7 +320,7 @@ export default function Landing() {
                                 variants={heroContainer}
                                 initial="hidden"
                                 animate="show"
-                                className="lg:col-span-5 xl:col-span-5 space-y-5 sm:space-y-6 z-10"
+                                className="order-2 lg:order-1 lg:col-span-5 xl:col-span-5 space-y-5 sm:space-y-6 z-10"
                             >
                                 {/* Main Headline: Clean block spans to prevent mobile clumping */}
                                 <motion.h1
@@ -321,12 +329,12 @@ export default function Landing() {
                                 >
                                     <span className="block">Pengamatan Cuaca</span>
                                     <span className="block">Terverifikasi,</span>
-                                    <span className="block">Pelaporan Lebih Mudah.</span>
+                                    <span className="block">Pelaporan Lebih Mudah</span>
                                 </motion.h1>
 
                                 {/* Description Text */}
                                 <motion.p variants={heroItem} className="text-[#4B5F7A] text-[14px] sm:text-[16px] leading-relaxed max-w-lg">
-                                    SILAP-Kinerja mengintegrasikan pencatatan pengamatan cuaca multi-alat, validasi data meteorologi, dokumentasi lapangan, dan penyusunan bukti dukung SKP dalam satu sistem.
+                                    Sistem Sasaran Kinerja Pegawai (SKP) mengintegrasikan pencatatan pengamatan cuaca 14 kartu instrumen, perhitungan otomatis meteorologi, dokumentasi lapangan, dan penyusunan bukti dukung SKP dalam satu sistem.
                                 </motion.p>
 
                                 {/* Action Buttons: Responsive full-width on mobile */}
@@ -336,15 +344,19 @@ export default function Landing() {
                                         className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#102B4E] via-[#0E5284] to-[#168BC5] text-white text-[14px] sm:text-[15px] font-bold shadow-md shadow-[#102B4E]/25 transition-all duration-300 hover:from-[#0B213D] hover:via-[#105F99] hover:to-[#1A9BE0] hover:shadow-xl hover:shadow-[#168BC5]/30 hover:-translate-y-0.5 active:translate-y-0 text-center"
                                     >
                                         <span>{user ? "Masuk Dashboard" : "Masuk Akun Pegawai"}</span>
-                                        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                                        {user ? (
+                                            <LayoutDashboard className="w-4 h-4 transition-transform duration-200 group-hover:scale-105" />
+                                        ) : (
+                                            <LogIn className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                                        )}
                                     </Link>
                                     <a
                                         href="#fitur"
                                         onClick={(e) => scrollToSection(e, 'fitur')}
-                                        className="inline-flex items-center justify-center gap-2 text-[14px] sm:text-[15px] font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors py-2 sm:py-0"
+                                        className="group inline-flex items-center justify-center gap-2 text-[14px] sm:text-[15px] font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors py-2 sm:py-0"
                                     >
                                         <span>Pelajari Lebih Lanjut</span>
-                                        <ArrowRight className="w-4 h-4" />
+                                        <ArrowDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
                                     </a>
                                 </motion.div>
                             </motion.div>
@@ -354,7 +366,7 @@ export default function Landing() {
                                 initial={{ opacity: 0, x: 40, scale: 0.95, filter: 'blur(10px)' }}
                                 animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
                                 transition={{ duration: 1.1, delay: 0.25, ease: EASE }}
-                                className="lg:col-span-7 xl:col-span-7 relative flex items-center justify-center lg:justify-end mt-4 lg:mt-0"
+                                className="order-1 lg:order-2 lg:col-span-7 xl:col-span-7 relative flex items-center justify-center lg:justify-end mb-2 lg:mb-0"
                             >
                                 <div className="relative w-full max-w-[340px] min-[400px]:max-w-[420px] sm:max-w-[580px] lg:max-w-[820px] lg:scale-105 xl:scale-110 origin-center lg:origin-right transition-transform duration-500">
                                     <motion.img
@@ -387,7 +399,7 @@ export default function Landing() {
                                     Tiga Pilar, Satu Tujuan.
                                 </h2>
                                 <p className="text-[14px] sm:text-[15px] text-[#4B5F7A] leading-relaxed pt-1 sm:pt-2">
-                                    Mendukung proses pengamatan cuaca yang akurat, terdokumentasi dengan baik, dan terhubung langsung dengan penyusunan SKP pegawai Stasiun Klimatologi Jawa Tengah.
+                                    Mendukung proses pengamatan cuaca yang akurat, terdokumentasi dengan baik, dan terhubung langsung dengan penyusunan Sasaran Kinerja Pegawai Stasiun Klimatologi Jawa Tengah.
                                 </p>
                             </motion.div>
 
@@ -572,7 +584,7 @@ export default function Landing() {
                                             </div>
                                             <div className="flex items-start gap-2.5">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-[#168BC5] mt-2 shrink-0" />
-                                                <span><strong className="text-[#102B4E]">Keadaan Lapangan:</strong> Keadaan tanah &amp; keadaan hujan pada slot AGM 1-B.</span>
+                                                <span><strong className="text-[#102B4E]">Keadaan Lapangan:</strong> Keadaan tanah, hujan, udara &amp; cuaca waktu peramatan.</span>
                                             </div>
                                         </div>
                                     </div>
@@ -584,7 +596,7 @@ export default function Landing() {
                 </section>
 
                 {/* --- FITUR OPERASIONAL: LEBIH MUDAH, LEBIH TERSTRUKTUR --- */}
-                <section id="fitur" className="py-12 sm:py-16 lg:py-20 bg-[#EAF6FF]/40 border-t border-[#D3E6F4] scroll-mt-20 sm:scroll-mt-24">
+                <section id="fitur" className="py-12 sm:py-16 lg:py-20 bg-[#EAF6FF] border-t border-[#D3E6F4] scroll-mt-20 sm:scroll-mt-24">
                     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                             {/* Left Mockup Table (Antrean Validasi & Physics Guard Card) */}
@@ -621,7 +633,7 @@ export default function Landing() {
                                         </div>
                                         <div className="grid grid-cols-12 py-2.5 sm:py-3 items-center">
                                             <div className="col-span-4 font-mono font-medium text-[#102B4E]">07.30 WIB</div>
-                                            <div className="col-span-5 text-[#2B3F5C] truncate pr-1">AGM 1-B (Kartu 1-7)</div>
+                                            <div className="col-span-5 text-[#2B3F5C] truncate pr-1">AGM 1-B (14 Kartu)</div>
                                             <div className="col-span-3 text-right">
                                                 <span className="inline-block bg-[#FFF3D6] text-[#8A5A00] text-[11px] sm:text-[12px] font-bold px-2 py-0.5 rounded-full">
                                                     Tersimpan
@@ -630,7 +642,7 @@ export default function Landing() {
                                         </div>
                                         <div className="grid grid-cols-12 py-2.5 sm:py-3 items-center">
                                             <div className="col-span-4 font-mono font-medium text-[#102B4E]">13.30 WIB</div>
-                                            <div className="col-span-5 text-[#2B3F5C] truncate pr-1">AGM 1-B (Kartu 1-7)</div>
+                                            <div className="col-span-5 text-[#2B3F5C] truncate pr-1">AGM 1-B (14 Kartu)</div>
                                             <div className="col-span-3 text-right">
                                                 <span className="inline-block bg-[#FDE7E7] text-[#B42318] text-[11px] sm:text-[12px] font-bold px-2 py-0.5 rounded-full">
                                                     Revisi
@@ -685,10 +697,10 @@ export default function Landing() {
                                             <Clock className="w-5 h-5" />
                                         </div>
                                         <h4 className="text-[15px] font-bold text-[#102B4E] leading-snug">
-                                            Form Dinamis 19 Slot
+                                            Form Opsional 19 Slot (WIB &amp; UTC)
                                         </h4>
                                         <p className="text-[13px] text-[#4B5F7A] mt-1 leading-relaxed">
-                                            Field mengikuti jadwal baca alat aktif; nilai "Sebelum" terisi otomatis dari bacaan terakhir.
+                                            14 kartu parameter seragam &amp; opsional di setiap jam; RH, penguapan, radiasi &amp; nilai "Sebelum" terhitung otomatis.
                                         </p>
                                     </div>
 
@@ -714,7 +726,7 @@ export default function Landing() {
                                             Geotag &amp; Cloud Archive
                                         </h4>
                                         <p className="text-[13px] text-[#4B5F7A] mt-1 leading-relaxed">
-                                            Foto wajib slot 07.00 &amp; 17.00 WIB ber-geotag, diunggah ke Google Drive dan dicoba ulang otomatis bila gagal.
+                                            Foto wajib slot 07.00 &amp; 17.00 WIB ber-geotag serta gambar laporan shift WebP otomatis diunggah ke Google Drive.
                                         </p>
                                     </div>
 
@@ -827,7 +839,7 @@ export default function Landing() {
                 </section>
 
                 {/* --- HASIL PELAPORAN: DOKUMEN SIAP DIGUNAKAN --- */}
-                <section className="py-12 sm:py-16 lg:py-20 bg-[#EAF6FF]/30 border-t border-[#D3E6F4]">
+                <section className="py-12 sm:py-16 lg:py-20 bg-[#EAF6FF] border-t border-[#D3E6F4]">
                     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                             <motion.div
@@ -837,7 +849,7 @@ export default function Landing() {
                                 <div className="relative w-full max-w-[340px] min-[400px]:max-w-[420px] sm:max-w-[560px] group transition-transform duration-500 hover:scale-[1.02]">
                                     <img
                                         src="/images/landing/report-docs.png?v=pdf_aplikasi_v10"
-                                        alt="Contoh PDF laporan triwulan SILAP-Kinerja: sampul serta lampiran bukti kinerja shift pagi dan shift siang"
+                                        alt="Contoh PDF laporan triwulan SKP: sampul serta lampiran bukti kinerja shift pagi dan shift siang"
                                         className="w-full h-auto object-contain"
                                     />
                                 </div>
@@ -891,7 +903,7 @@ export default function Landing() {
                 </section>
 
                 {/* --- AKSES & PERAN PENGGUNA --- */}
-                <section className="py-12 sm:py-16 lg:py-20 bg-[#EAF6FF] border-y border-[#D3E6F4]">
+                <section className="py-12 sm:py-16 lg:py-20 bg-white">
                     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8 sm:mb-12">
                             <motion.div
@@ -975,7 +987,7 @@ export default function Landing() {
                 </section>
 
                 {/* --- FAQ SECTION --- */}
-                <section id="faq" className="py-12 sm:py-16 lg:py-20 bg-white scroll-mt-20 sm:scroll-mt-24">
+                <section id="faq" className="py-12 sm:py-16 lg:py-20 bg-[#EAF6FF] border-y border-[#D3E6F4] scroll-mt-20 sm:scroll-mt-24">
                     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                             <motion.div
@@ -1036,7 +1048,7 @@ export default function Landing() {
                 </section>
 
                 {/* --- LOKASI STASIUN --- */}
-                <section id="lokasi" className="pt-12 pb-32 sm:pt-20 sm:pb-28 bg-[#EAF6FF] border-t border-[#D3E6F4] scroll-mt-20 sm:scroll-mt-24">
+                <section id="lokasi" className="pt-12 pb-32 sm:pt-20 sm:pb-28 bg-white scroll-mt-20 sm:scroll-mt-24">
                     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
                             {/* Kiri: header dan info kontak */}
@@ -1109,7 +1121,7 @@ export default function Landing() {
                             />
                             <div>
                                 <span className="block font-bold text-[15px] sm:text-[16px] text-white leading-tight">
-                                    SILAP-Kinerja
+                                    Sasaran Kinerja Pegawai
                                 </span>
                                 <span className="text-[11px] sm:text-[11.5px] font-medium text-[#8FD0F2] leading-tight block">
                                     Stasiun Klimatologi Jawa Tengah

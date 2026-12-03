@@ -82,7 +82,9 @@ return [
             ], [5, 10, 20, 50, 100, 150, 200]),
             [
                 ['suhu_air_min', 'suhu_air_maks', 'T Air Min tidak boleh lebih tinggi dari T Air Maks.'],
+                ['suhu_min_sangkar', 'suhu_maks_sangkar', 'Suhu Minimum tidak boleh lebih tinggi dari Suhu Maximum pada sangkar 1,2 m.'],
                 ['suhu_udara_min', 'suhu_udara_maks', 'Suhu udara minimum AWS (TA_Min) tidak boleh lebih tinggi dari suhu maksimum AWS (TA_Max).'],
+                ['gunn_bellani_baca_2', 'gunn_bellani_baca_1', 'Tinggi Air Pembacaan II Gunn-Bellani tidak boleh lebih tinggi dari Pembacaan I.'],
             ]
         ),
 
@@ -91,17 +93,20 @@ return [
         // darinya (counter, buret, dan tabung Piche hanya bertambah sampai direset).
         'sebelum' => [
             'counter_angin_sebelum' => 'counter_angin_dibaca',
+            'counter_angin_7m_sebelum' => 'counter_angin_7m_dibaca',
             'tinggi_air_sebelum' => 'tinggi_air_dibaca',
             'piche_sebelum' => 'piche_sekarang',
             'gunn_bellani_kemarin' => 'gunn_bellani_skala',
+            'gunn_bellani_sebelum' => 'gunn_bellani_baca_1',
         ],
         // Sumber yang memang boleh lebih kecil dari "Sebelum" (tinggi air open pan
         // naik-turun karena hujan dan penguapan).
-        'sebelum_boleh_turun' => ['tinggi_air_dibaca'],
+        'sebelum_boleh_turun' => ['tinggi_air_dibaca', 'gunn_bellani_baca_1'],
 
         // Hasil hitung yang secara fisika tidak mungkin negatif
         'tidak_negatif' => [
             'penguapan_openpan' => 'Penguapan open pan tidak mungkin negatif. Periksa Tinggi Air Dibaca dan CH Diukur.',
+            'gunn_bellani_intensitas' => 'Radiasi Matahari Gunn-Bellani tidak mungkin negatif. Periksa Pembacaan I dan Pembacaan II.',
         ],
     ],
 

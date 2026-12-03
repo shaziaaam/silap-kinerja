@@ -254,7 +254,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                 : err?.name === 'NotFoundError'
                     ? 'Kamera tidak ditemukan di perangkat ini.'
                     : 'Kamera tidak bisa dibuka (mungkin sedang dipakai aplikasi lain).';
-            setGalatKamera(`${sebab} Anda juga bisa memakai "Foto via Kamera HP" atau Mode Upload Darurat di bawah.`);
+            setGalatKamera(`${sebab} Anda dapat memakai Mode Upload Darurat di bawah.`);
         }
     };
 
@@ -412,29 +412,26 @@ export default function WatermarkCamera({ onCapture, geotag }) {
         );
     });
 
-    const handleFileUpload = async (e, sumber = 'kamera') => {
+    const handleFileUpload = async (e) => {
         const file = e.target.files[0];
         e.target.value = '';
         if (!file) return;
 
-        let lokasiUnggah = null;
-        if (sumber === 'galeri') {
-            setMemprosesGaleri(true);
-            const coords = await ambilLokasiSekarang();
-            const [peta, alamatUnggah] = coords
-                ? await Promise.all([
-                    konfGeotag.peta_aktif
-                        ? buatThumbnailPeta({ lat: coords.lat, lng: coords.lng, zoom: konfGeotag.zoom, tileUrl: konfGeotag.tile_url })
-                        : null,
-                    konfGeotag.alamat_aktif ? cariAlamat({ lat: coords.lat, lng: coords.lng, url: konfGeotag.alamat_url }) : null,
-                ])
-                : [null, null];
-            lokasiUnggah = { coords, peta, alamat: alamatUnggah };
-        }
+        setMemprosesGaleri(true);
+        const coords = await ambilLokasiSekarang();
+        const [peta, alamatUnggah] = coords
+            ? await Promise.all([
+                konfGeotag.peta_aktif
+                    ? buatThumbnailPeta({ lat: coords.lat, lng: coords.lng, zoom: konfGeotag.zoom, tileUrl: konfGeotag.tile_url })
+                    : null,
+                konfGeotag.alamat_aktif ? cariAlamat({ lat: coords.lat, lng: coords.lng, url: konfGeotag.alamat_url }) : null,
+            ])
+            : [null, null];
+        const lokasiUnggah = { coords, peta, alamat: alamatUnggah };
 
         const img = new Image();
         img.onload = () => {
-            drawWatermarkAndCapture(img, sumber, lokasiUnggah);
+            drawWatermarkAndCapture(img, 'galeri', lokasiUnggah);
             setMemprosesGaleri(false);
             URL.revokeObjectURL(img.src);
         };
@@ -496,7 +493,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                             <p className="text-xs text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
                                 Ambil foto bukti langsung di lokasi. Foto otomatis dikompresi dan diberi geotag: peta, alamat, koordinat GPS, dan waktu.
                             </p>
-                            <div className="flex flex-col sm:flex-row justify-center gap-2.5 sm:gap-3">
+                            <div className="flex justify-center">
                                 <button
                                     type="button"
                                     onClick={startCamera}
@@ -505,19 +502,6 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                                     <Camera className="w-4 h-4" />
                                     <span>Buka Kamera Web Live</span>
                                 </button>
-
-                                {/* Direct HP Native Camera Trigger */}
-                                <label className="w-full sm:w-auto justify-center cursor-pointer inline-flex items-center space-x-2 bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-xs">
-                                    <Camera className="w-4 h-4 text-sky-600" />
-                                    <span>Foto via Kamera HP</span>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        capture="environment"
-                                        onChange={(e) => handleFileUpload(e, 'kamera')}
-                                        className="hidden"
-                                    />
-                                </label>
                             </div>
                         </div>
                     )}
@@ -542,7 +526,7 @@ export default function WatermarkCamera({ onCapture, geotag }) {
                                         <input
                                             type="file"
                                             accept="image/png, image/jpeg, image/jpg, image/webp"
-                                            onChange={(e) => handleFileUpload(e, 'galeri')}
+                                            onChange={handleFileUpload}
                                             disabled={memprosesGaleri}
                                             className="hidden"
                                         />

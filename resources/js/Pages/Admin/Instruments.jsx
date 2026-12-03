@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
 import Sidebar from '../../Components/Sidebar';
 import {
-    Wrench, Plus, Pencil, Trash2, ChevronDown, ChevronRight,
+    Wrench, Plus, SquarePen as Pencil, Trash2, ChevronDown, ChevronRight,
     Clock, ToggleLeft, ToggleRight, Save,
     AlertCircle, CheckCircle2, X, ListChecks
 } from 'lucide-react';
@@ -51,9 +51,9 @@ function PanelPilihan({ parameterPilihan = [], pilihan = {}, onFlash }) {
                     <p className="text-[11px] text-slate-500">Samakan dengan isi dropdown di form nasional. Mengubah atau menghapus pilihan tidak mengubah data observasi yang sudah tersimpan.</p>
                 </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-sky-50">
+            <div className="columns-1 md:columns-2 gap-0 md:divide-x divide-sky-50">
                 {parameterPilihan.map((p) => (
-                    <div key={p.id} className="p-5 space-y-3">
+                    <div key={p.id} className="break-inside-avoid p-5 space-y-3 border-b border-sky-50">
                         <div className="text-xs font-bold text-slate-800">{p.label}</div>
                         <ul className="space-y-1.5">
                             {(pilihan[p.kode] || []).map((o) => (
@@ -91,7 +91,7 @@ function PanelPilihan({ parameterPilihan = [], pilihan = {}, onFlash }) {
                         </ul>
                         {errors[`edit${edit?.id}`] && <p className="text-[11px] text-rose-600">{errors[`edit${edit?.id}`]}</p>}
                         <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2 pt-1">
-                            <input className={`${input} flex-1`} placeholder="Pilihan baru, salin dari form nasional"
+                            <input className={`${input} flex-1`} placeholder="Tambah pilihan baru..."
                                 value={baru[p.kode] || ''}
                                 onChange={(e) => setBaru({ ...baru, [p.kode]: e.target.value })}
                                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); tambah(p.kode); } }} />
@@ -321,8 +321,8 @@ export default function Instruments({ instruments, settings, parameterPilihan = 
     };
 
     return (
-        <Sidebar>
-            <Head title="Kelola Alat - SILAP-Kinerja" />
+        <>
+            <Head title="Kelola Alat - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6">
                 {flash && (
@@ -373,10 +373,10 @@ export default function Instruments({ instruments, settings, parameterPilihan = 
                                 onClick={() => setExpandedId(expandedId === instr.id ? null : instr.id)}
                             >
                                 <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                                    <div className={`w-3 h-3 rounded-full shrink-0 ${instr.is_active ? 'bg-sky-500' : 'bg-slate-300'}`} />
+                                    <div className={`w-2 h-2 rounded-full shrink-0 ${instr.is_active ? 'bg-sky-500' : 'bg-slate-300'}`} />
                                     <div className="min-w-0">
-                                        <div className="font-bold text-slate-900 text-sm truncate">{instr.nama}</div>
-                                        <div className="text-xs text-slate-400 font-medium mt-0.5 truncate">
+                                        <div className="font-bold text-slate-900 text-xs sm:text-sm truncate">{instr.nama}</div>
+                                        <div className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">
                                             {KATEGORI_LABELS[instr.kategori]} · {instr.parameters?.length ?? 0} param · Urutan: {instr.urutan_form}
                                         </div>
                                     </div>
@@ -403,14 +403,14 @@ export default function Instruments({ instruments, settings, parameterPilihan = 
                                         className="p-1.5 text-sky-600 hover:text-sky-800 hover:scale-110 transition cursor-pointer"
                                         title="Edit alat"
                                     >
-                                        <Pencil className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
+                                        <Pencil className="w-3.5 h-3.5" />
                                     </button>
                                     <button
                                         onClick={e => { e.stopPropagation(); deleteInstr(instr); }}
                                         className="p-1.5 text-rose-600 hover:text-rose-700 hover:scale-110 transition cursor-pointer"
                                         title="Hapus alat"
                                     >
-                                        <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
+                                        <Trash2 className="w-3.5 h-3.5" />
                                     </button>
                                     {expandedId === instr.id
                                         ? <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -443,14 +443,14 @@ export default function Instruments({ instruments, settings, parameterPilihan = 
                                                     <div className="flex items-center gap-2 flex-wrap">
                                                         <span className={`font-bold text-sm ${param.is_active === false ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{param.label}</span>
                                                         {param.is_active === false && (
-                                                            <span className="text-[10px] bg-rose-50 text-rose-600 border border-rose-200 px-1.5 py-0.2 rounded font-bold">Nonaktif</span>
+                                                            <span className="text-[11px] text-rose-600 font-bold">· Nonaktif</span>
                                                         )}
-                                                        <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${
-                                                            param.sumber === 'aws' ? 'bg-sky-50 text-sky-700 border-sky-200'
-                                                            : param.sumber === 'manual' ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                                        <span className={`text-[11px] font-semibold ${
+                                                            param.sumber === 'aws' ? 'text-sky-700'
+                                                            : param.sumber === 'manual' ? 'text-amber-700'
+                                                            : 'text-indigo-700'
                                                         }`}>
-                                                            {SUMBER_LABELS[param.sumber]}
+                                                            · {SUMBER_LABELS[param.sumber]}
                                                         </span>
                                                     </div>
                                                     <div className="text-xs text-slate-400 mt-1 flex flex-wrap gap-2.5 sm:gap-3">
@@ -714,6 +714,6 @@ export default function Instruments({ instruments, settings, parameterPilihan = 
                     </div>
                 </form>
             </Modal>
-        </Sidebar>
+        </>
     );
 }

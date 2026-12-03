@@ -30,6 +30,36 @@ class GoogleDriveService
      */
     protected function initializeClient(): void
     {
+        $clientId = config('google.oauth_client_id');
+        $clientSecret = config('google.oauth_client_secret');
+        $refreshToken = config('google.oauth_refresh_token');
+
+        if (!empty($clientId) && !empty($clientSecret) && !empty($refreshToken)) {
+            try {
+                $client = new GoogleClient();
+                $client->setApplicationName('Sasaran Kinerja Pegawai BMKG');
+                $client->setScopes([GoogleDrive::DRIVE]);
+                $client->setClientId($clientId);
+                $client->setClientSecret($clientSecret);
+                $token = $client->fetchAccessTokenWithRefreshToken($refreshToken);
+
+                if (isset($token['error'])) {
+                    Log::error('Gagal refresh token OAuth Google Drive: ' . ($token['error_description'] ?? $token['error']));
+                    $this->isConfigured = false;
+                    return;
+                }
+
+                $this->client = $client;
+                $this->driveService = new GoogleDrive($client);
+                $this->isConfigured = true;
+                return;
+            } catch (Exception $e) {
+                Log::error('Gagal menginisialisasi Google Drive OAuth Client: ' . $e->getMessage());
+                $this->isConfigured = false;
+                return;
+            }
+        }
+
         $jsonString = config('google.service_account_json');
         $jsonPath = config('google.service_account_path');
 
@@ -50,7 +80,7 @@ class GoogleDriveService
 
         try {
             $client = new GoogleClient();
-            $client->setApplicationName('SILAP-Kinerja BMKG');
+            $client->setApplicationName('Sasaran Kinerja Pegawai BMKG');
             $client->setScopes([GoogleDrive::DRIVE]);
             $client->setAuthConfig($authConfig);
 

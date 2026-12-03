@@ -12,13 +12,13 @@ use Illuminate\Console\Command;
  */
 class UnggahFotoTertunda extends Command
 {
-    protected $signature = 'silap:unggah-foto-tertunda';
+    protected $signature = 'skp:unggah-foto-tertunda';
 
     protected $description = 'Antrekan upload ke Google Drive untuk foto observasi yang masih tersimpan sementara di server';
 
     public function handle(): int
     {
-        if (config('silap.photo_disk') !== 'drive') {
+        if (config('skp.photo_disk') !== 'drive') {
             $this->info('PHOTO_DISK bukan "drive"; foto memang disimpan di server.');
             return self::SUCCESS;
         }

@@ -117,25 +117,25 @@ class PhysicsRulesAndNationalFormTest extends TestCase
     public function test_out_of_range_values_are_rejected(): void
     {
         $this->kirim('08:00', [
-            'arah_angin_derajat' => ['400'],
+            'arah_angin_10m' => ['400'],
             'jumlah_awan_okta' => ['9'],
             'lama_penyinaran_jam' => ['1.4'],
             'curah_hujan_ombrometer' => ['-1'],
         ])->assertSessionHasErrors([
-            'values.arah_angin_derajat.manual',
+            'values.arah_angin_10m.manual',
             'values.jumlah_awan_okta.manual',
             'values.lama_penyinaran_jam.manual',
             'values.curah_hujan_ombrometer.manual',
         ]);
 
         // AWS values have their own bounds (RH 0-100, direction 0-360)
-        $this->kirim('08:00', ['arah_angin_derajat' => ['270', '361']])
-            ->assertSessionHasErrors('values.arah_angin_derajat.aws');
+        $this->kirim('08:00', ['arah_angin_10m' => ['270', '361']])
+            ->assertSessionHasErrors('values.arah_angin_10m.aws');
 
         $this->kirim('08:00', ['jumlah_awan_okta' => ['4.5']])
             ->assertSessionHasErrors('values.jumlah_awan_okta.manual');
 
-        $this->kirim('08:00', ['arah_angin_derajat' => ['360'], 'jumlah_awan_okta' => ['0']])
+        $this->kirim('08:00', ['arah_angin_10m' => ['360'], 'jumlah_awan_okta' => ['0']])
             ->assertSessionHasNoErrors();
     }
 
@@ -171,11 +171,18 @@ class PhysicsRulesAndNationalFormTest extends TestCase
 
     public function test_gunn_bellani_intensity_uses_calibration_coefficient(): void
     {
-        $this->kirim('07:00', ['gunn_bellani_kemarin' => ['12.0'], 'gunn_bellani_skala' => ['14.5']])
+        $this->kirim('07:00', ['gunn_bellani_baca_1' => ['14.5'], 'gunn_bellani_baca_2' => ['12.0']])
             ->assertSessionHasNoErrors();
 
         // (14.5 - 12.0) x 20.8
         $this->assertSame('52.0', $this->manual(Observation::firstOrFail(), 'gunn_bellani_intensitas'));
+
+        // Pembacaan I may be lower than yesterday's Pembacaan I (e.g. after reset), but Pembacaan II > Pembacaan I is rejected
+        $this->kirim('08:00', ['gunn_bellani_sebelum' => ['42.0'], 'gunn_bellani_baca_1' => ['15.0'], 'gunn_bellani_baca_2' => ['5.0']])
+            ->assertSessionHasNoErrors();
+
+        $this->kirim('13:30', ['gunn_bellani_baca_1' => ['10.0'], 'gunn_bellani_baca_2' => ['12.0']])
+            ->assertSessionHasErrors('values.gunn_bellani_baca_2');
     }
 
     public function test_slot_pdf_renders_in_national_form_layout(): void
@@ -198,7 +205,7 @@ class PhysicsRulesAndNationalFormTest extends TestCase
         $this->kirim('07:30', ['suhu_bola_kering' => ['27.6'], 'suhu_bola_basah' => ['26.0'], 'rh_sangkar' => [null, '88']])->assertSessionHasNoErrors();
         $this->kirim('08:00', [
             'jumlah_awan_okta' => ['5'], 'curah_hujan_ombrometer' => ['0'], 'lama_penyinaran_jam' => ['0.8'],
-            'arah_angin_derajat' => ['270'], 'kecepatan_angin_jam' => ['3.5'], 'suhu_udara_maks' => [null, '31.5'],
+            'arah_angin_10m' => ['270'], 'kecepatan_angin_10m' => ['3.5'], 'suhu_udara_maks' => [null, '31.5'],
         ])->assertSessionHasNoErrors();
         $this->kirim('13:30', ['suhu_bola_kering' => ['31.4'], 'suhu_bola_basah' => ['26.1'], 'rh_sangkar' => [null, '65']])->assertSessionHasNoErrors();
 

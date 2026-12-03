@@ -258,7 +258,7 @@ class DashboardController extends Controller
 
     protected function dataAdmin(): array
     {
-        $driveAktif = config('silap.photo_disk') === 'drive';
+        $driveAktif = config('skp.photo_disk') === 'drive';
         try {
             $driveTerkonfigurasi = app(GoogleDriveService::class)->isConfigured();
         } catch (Throwable) {
@@ -279,7 +279,7 @@ class DashboardController extends Controller
 
         return [
             'sistem' => [
-                'photoDisk' => config('silap.photo_disk'),
+                'photoDisk' => config('skp.photo_disk'),
                 'driveAktif' => $driveAktif,
                 'driveTerkonfigurasi' => $driveTerkonfigurasi,
                 'fotoMenungguUpload' => $driveAktif

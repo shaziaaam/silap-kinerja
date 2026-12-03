@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useForm, Head, Link } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import {
     Lock,
     UserCheck,
@@ -10,7 +11,7 @@ import {
     Loader2
 } from 'lucide-react';
 
-const bgImages = ['/images/login/3.png', '/images/login/1.png', '/images/login/2.png'];
+const BG_IMAGES = ['/images/login/1.png', '/images/login/2.png', '/images/login/3.png'];
 
 export default function Login() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -19,13 +20,13 @@ export default function Login() {
         remember: false,
     });
 
-    const [bgIndex, setBgIndex] = useState(0);
     const [lihatSandi, setLihatSandi] = useState(false);
+    const [bgIndex, setBgIndex] = useState(0);
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setBgIndex((prev) => (prev + 1) % bgImages.length);
-        }, 7000);
+            setBgIndex((prev) => (prev + 1) % BG_IMAGES.length);
+        }, 10000);
         return () => clearInterval(timer);
     }, []);
 
@@ -37,53 +38,49 @@ export default function Login() {
     };
 
     return (
-        <div className="h-screen min-h-screen max-h-screen w-full bg-[#0A1B2F] flex flex-col justify-between relative overflow-y-auto sm:overflow-hidden select-none selection:bg-[#168BC5] selection:text-white p-3.5 sm:p-5 lg:p-6">
-            <Head title="Login Pegawai - SILAP-Kinerja BMKG" />
+        <div className="min-h-[100dvh] w-full bg-[#EAF6FF] flex flex-col justify-between relative overflow-hidden overflow-y-auto select-none selection:bg-[#168BC5] selection:text-white p-3.5 sm:p-5 lg:p-6">
+            <Head title="Login Pegawai - Sasaran Kinerja Pegawai BMKG" />
 
-            {/* Background Slideshow with Deep BMKG Navy Gradient & Glow */}
+            {/* Background Aurora Mesh Gradient Biru Muda + Foto Stasiun Opacity Rendah */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-                {/* Base Deep Navy Gradient */}
-                <div className="absolute inset-0 bg-gradient-to-br from-[#0A1B2F] via-[#102B4E] to-[#0A3D62]" />
-
-                {/* Slideshow Facility Photos */}
-                {bgImages.map((src, i) => (
-                    <div
+                <div className="absolute inset-0 bg-gradient-to-br from-[#F0F9FF] via-[#E0F2FE] to-[#DBEAFE]" />
+                {BG_IMAGES.map((src, i) => (
+                    <img
                         key={src}
-                        className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-                        style={{ opacity: i === bgIndex ? 0.38 : 0 }}
-                    >
-                        <img
-                            src={src}
-                            alt="Stasiun Klimatologi Jawa Tengah"
-                            className="w-full h-full object-cover object-center filter brightness-90 contrast-110 scale-105"
-                        />
-                    </div>
+                        src={src}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover object-center mix-blend-multiply transition-opacity duration-1000 ease-in-out"
+                        style={{ opacity: i === bgIndex ? 0.14 : 0 }}
+                    />
                 ))}
-
-                {/* Atmospheric Dark Overlay for Contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1B2F] via-[#102B4E]/80 to-[#0A1B2F]/85" />
-
-                {/* Subtle Ambient Radial Glow */}
-                <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#168BC5]/20 blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+                <motion.div
+                    animate={{ x: [0, 36, -18, 0], y: [0, 24, -12, 0], scale: [1, 1.08, 0.96, 1] }}
+                    transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute -top-36 -left-24 w-[32rem] h-[32rem] rounded-full bg-[#38BDF8]/35 blur-[100px]"
+                />
+                <motion.div
+                    animate={{ x: [0, -32, 20, 0], y: [0, -24, 18, 0], scale: [1, 0.94, 1.08, 1] }}
+                    transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute top-1/4 -right-28 w-[28rem] h-[28rem] rounded-full bg-[#60A5FA]/30 blur-[100px]"
+                />
+                <motion.div
+                    animate={{ x: [0, 28, -24, 0], y: [0, -20, 16, 0] }}
+                    transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute -bottom-36 left-1/4 w-[34rem] h-[34rem] rounded-full bg-[#7DD3FC]/40 blur-[110px]"
+                />
+                {/* Subtle Dot Grid */}
+                <div
+                    className="absolute inset-0 opacity-[0.2]"
+                    style={{
+                        backgroundImage: 'radial-gradient(#0284C7 0.75px, transparent 0.75px)',
+                        backgroundSize: '24px 24px',
+                    }}
+                />
             </div>
-
-            {/* Top Bar: Premium Styled Back Button (100% fit in view) */}
-            <header className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between shrink-0">
-                <Link
-                    href="/"
-                    className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-bold text-[#102B4E] bg-white/95 hover:bg-white shadow-md shadow-black/15 hover:shadow-lg hover:shadow-black/20 border border-white/80 transition-all duration-200 hover:-translate-x-0.5 active:translate-x-0 active:scale-95"
-                >
-                    <span className="w-5 h-5 rounded-full bg-[#EAF6FF] text-[#168BC5] flex items-center justify-center group-hover:bg-[#168BC5] group-hover:text-white transition-colors duration-200">
-                        <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
-                    </span>
-                    <span>Kembali ke Beranda</span>
-                </Link>
-            </header>
 
             {/* Main Center Content: Perfectly Proportioned Single Card (No overflow) */}
             <main className="relative z-10 flex-1 flex items-center justify-center px-2 py-3 sm:py-4">
-                <div className="w-full max-w-[390px] sm:max-w-[405px] bg-white rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/50 ring-1 ring-black/5">
+                <div className="w-full max-w-[390px] sm:max-w-[405px] bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-7 shadow-[0_20px_60px_-15px_rgba(10,27,47,0.35)] border border-white/70 ring-1 ring-black/5">
                     {/* Header: Logo & Branding Hierarchy */}
                     <div className="text-center mb-4 sm:mb-5">
                         <img
@@ -92,7 +89,7 @@ export default function Login() {
                             className="h-12 sm:h-14 w-auto mx-auto object-contain mb-2.5"
                         />
                         <h1 className="text-[20px] sm:text-[22px] font-black text-[#102B4E] tracking-tight leading-tight">
-                            SILAP-Kinerja
+                            Sasaran Kinerja Pegawai
                         </h1>
                         <p className="text-[11.5px] text-[#4B5F7A] mt-1">
                             Masuk ke portal pencatatan observasi cuaca
@@ -207,10 +204,19 @@ export default function Login() {
                                 <span>Masuk ke Sistem</span>
                             )}
                         </button>
+
+                        {/* Tombol Sekunder: Kembali ke Beranda */}
+                        <Link
+                            href="/"
+                            className="group w-full h-10 inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-xs text-[#4B5F7A] hover:text-[#102B4E] bg-slate-50/70 hover:bg-[#EAF6FF]/60 border border-[#D3E6F4] hover:border-[#168BC5]/40 transition-all duration-200 active:scale-[0.99]"
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#168BC5] transition-transform duration-200 group-hover:-translate-x-0.5" />
+                            <span>Kembali ke Beranda</span>
+                        </Link>
                     </form>
 
                     {/* Footer Info: Clean & Compact */}
-                    <div className="mt-4 pt-3.5 border-t border-[#D3E6F4] text-center space-y-0.5">
+                    <div className="mt-4 pt-1 text-center space-y-0.5">
                         <p className="text-[11px] font-semibold text-[#102B4E] flex items-center justify-center gap-1.5">
                             <ShieldCheck className="w-3.5 h-3.5 text-[#168BC5] shrink-0" />
                             <span>Sistem Internal Khusus Pegawai BMKG</span>
@@ -223,7 +229,7 @@ export default function Login() {
             </main>
 
             {/* Bottom Footer: Always in View at 100% Page */}
-            <footer className="relative z-10 w-full text-center py-2 text-[11px] text-white/70 font-medium shrink-0">
+            <footer className="relative z-10 w-full text-center py-2 text-[11px] text-[#4B5F7A] font-medium shrink-0">
                 © 2026 BMKG Stasiun Klimatologi Jawa Tengah. Hak Cipta Dilindungi.
             </footer>
         </div>

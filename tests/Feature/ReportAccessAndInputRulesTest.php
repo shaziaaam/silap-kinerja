@@ -267,9 +267,9 @@ class ReportAccessAndInputRulesTest extends TestCase
             ->assertSessionHasErrors('parameter_kode');
 
         $opsi = ParameterOption::where('parameter_kode', 'keadaan_tanah')->where('nilai', 'Tergenang')->firstOrFail();
-        $this->actingAs($this->admin)->put(route('admin.instruments.options.update', $opsi), ['nilai' => 'Tergenang Air', 'urutan' => 5])
+        $this->actingAs($this->admin)->put(route('admin.instruments.options.update', $opsi), ['nilai' => 'Tergenang Banjir', 'urutan' => 5])
             ->assertSessionHasNoErrors();
-        $this->assertSame('Tergenang Air', $opsi->fresh()->nilai);
+        $this->assertSame('Tergenang Banjir', $opsi->fresh()->nilai);
 
         $this->actingAs($this->pengamat)->delete(route('admin.instruments.options.destroy', $opsi))->assertForbidden();
         $this->actingAs($this->admin)->delete(route('admin.instruments.options.destroy', $opsi))->assertSessionHasNoErrors();

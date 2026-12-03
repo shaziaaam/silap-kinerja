@@ -86,7 +86,7 @@ class PdfPhotoService
         @mkdir(dirname($cachePath), 0755, true);
 
         // Already JPEG and within budget: keep the original bytes rather than re-encoding.
-        $maxWidthJpeg = (int) config('silap.pdf_foto_lebar_maks', 1600);
+        $maxWidthJpeg = (int) config('skp.pdf_foto_lebar_maks', 1600);
         if ($info[2] === IMAGETYPE_JPEG && ($maxWidthJpeg <= 0 || $info[0] <= $maxWidthJpeg)) {
             return file_put_contents($cachePath, $bytes) !== false ? $cachePath : null;
         }
@@ -98,7 +98,7 @@ class PdfPhotoService
 
         // The archive keeps full resolution; the PDF copy only needs enough detail for
         // an A4 photo box, and oversized copies cost render time and memory per page.
-        $maxWidth = (int) config('silap.pdf_foto_lebar_maks', 1600);
+        $maxWidth = (int) config('skp.pdf_foto_lebar_maks', 1600);
         if ($maxWidth > 0 && imagesx($image) > $maxWidth) {
             $scaled = imagescale($image, $maxWidth);
             if ($scaled !== false) {

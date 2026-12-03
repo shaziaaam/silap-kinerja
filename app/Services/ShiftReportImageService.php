@@ -9,7 +9,7 @@ use Exception;
 /**
  * Gambar "Laporan Kondisi Cuaca" per shift: template PNG desain B diisi dengan
  * GD (FreeType) dan font Poppins. Koordinat, ukuran, dan warna ada di
- * config('silap.laporan_shift'), dikalibrasi dari contoh terisi.
+ * config('skp.laporan_shift'), dikalibrasi dari contoh terisi.
  */
 class ShiftReportImageService
 {
@@ -53,12 +53,28 @@ class ShiftReportImageService
         return $path;
     }
 
+    /** Render the shift report image as WebP binary (used for Google Drive archiving). */
+    public function webpBytes(Observation $observation, int $quality = 85): string
+    {
+        $image = $this->buatGambar($observation);
+        ob_start();
+        imagewebp($image, null, $quality);
+        $bytes = ob_get_clean();
+        imagedestroy($image);
+
+        if ($bytes === false || $bytes === '') {
+            throw new Exception('Gagal mengonversi gambar laporan shift ke format WebP.');
+        }
+
+        return $bytes;
+    }
+
     /** Draw the filled-in report onto the template and return the GD image. */
     protected function buatGambar(Observation $observation)
     {
         ini_set('memory_limit', '512M');
 
-        $cfg = config('silap.laporan_shift');
+        $cfg = config('skp.laporan_shift');
 
         // Shift comes from observations.shift (set on create/update); fall back to the
         // Schedule accessor so legacy rows without the column still resolve correctly.
@@ -85,7 +101,7 @@ class ShiftReportImageService
 
         // 1. Header: "Senin, 05 Oktober 2026  ·  07.00 WIB" — one image per shift, so the
         // time shown is the shift's photo slot (07.00 pagi, 17.00 siang).
-        $jamFoto = config("silap.shifts.{$shiftKey}.foto_slot", $isPagi ? '07:00' : '17:00');
+        $jamFoto = config("skp.shifts.{$shiftKey}.foto_slot", $isPagi ? '07:00' : '17:00');
         $jamWib = str_replace(':', '.', $jamFoto) . ' WIB';
         $tgl = Carbon::parse($observation->tanggal ?? now())->locale('id');
         $this->drawHeader($image, $cfg['header'], $tgl->isoFormat('dddd, DD MMMM YYYY'), $jamWib, $colorValue, $colorLabel, $colorAccent);
@@ -226,7 +242,7 @@ class ShiftReportImageService
             }
         }
         $angin = $terakhir($seri('kecepatan_angin_jam')) ?? $terakhir($seri('kecepatan_angin_10m'));
-        $arah = $terakhir($seri('arah_angin_derajat'));
+        $arah = $terakhir($seri('arah_angin_derajat')) ?? $terakhir($seri('arah_angin_10m'));
 
         // Microbarograf is read once a day at 07.00, so the siang shift uses that day's reading.
         $tekanan = $terakhir($seri('tekanan_udara_barograf'));
@@ -242,7 +258,7 @@ class ShiftReportImageService
         }
 
         // The photo-slot observation is the shift's reference input time.
-        $jamFoto = config("silap.shifts.{$shiftKey}.foto_slot");
+        $jamFoto = config("skp.shifts.{$shiftKey}.foto_slot");
         $obsFoto = $obsShift->first(fn ($o) => substr((string) $o->schedule?->jam_wib, 0, 5) === $jamFoto);
         $waktuInput = ($obsFoto ?? $obsShift->last())->created_at;
 
@@ -250,7 +266,7 @@ class ShiftReportImageService
             'suhu_rata' => $f1($rata($tbk)),
             'suhu_maks' => $f1($maks ? max($maks) : null),
             'suhu_min' => $f1($min ? min($min) : null),
-            'kelembaban' => ($rh = $rata($aws('rh_sangkar'))) === null ? '-' : (string) (int) round($rh),
+            'kelembaban' => ($rh = $rata($aws('rh_sangkar') ?: $seri('rh_sangkar'))) === null ? '-' : (string) (int) round($rh),
             'tekanan' => $f1($tekanan),
             'penguapan' => $f1($terakhir($seri('penguapan_openpan'))),
             'awan' => $awanTerakhir === null ? '-' : (string) (int) $awanTerakhir,
@@ -265,11 +281,11 @@ class ShiftReportImageService
 
     /**
      * Weather condition from the latest cloud cover (okta) and hourly rain, using the
-     * BMKG forecast terms in config('silap.keadaan_cuaca').
+     * BMKG forecast terms in config('skp.keadaan_cuaca').
      */
     public function keadaanCuaca(?float $okta, ?float $hujanJamTerakhir): string
     {
-        $cfg = config('silap.keadaan_cuaca');
+        $cfg = config('skp.keadaan_cuaca');
 
         if ($hujanJamTerakhir !== null && $hujanJamTerakhir >= $cfg['hujan_min']) {
             foreach ($cfg['hujan'] as [$batasAtas, $nama]) {

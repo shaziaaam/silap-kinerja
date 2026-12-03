@@ -1,11 +1,13 @@
 import './bootstrap';
 import '../css/app.css';
 
+import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import Sidebar from './Components/Sidebar';
 
-const appName = 'SILAP-Kinerja';
+const appName = 'Sasaran Kinerja Pegawai';
 
 // Support both Inertia v1 (data-page on div) and Inertia v2 (script[data-page="app"])
 const appEl = typeof document !== 'undefined' ? document.getElementById('app') : null;
@@ -23,15 +25,29 @@ if (scriptEl && scriptEl.textContent) {
     }
 }
 
+// Persistent layout instance for authenticated pages:
+// React preserves the Sidebar component tree across page visits, preventing layout remounting,
+// keeping the live clock and sidebar scroll position intact, and animating the active pill smoothly.
+const defaultLayout = (page) => <Sidebar>{page}</Sidebar>;
+
 createInertiaApp({
-    title: (title) => title && title !== 'SILAP-Kinerja' ? `${title} | SILAP-Kinerja` : 'SILAP-Kinerja',
-    resolve: (name) => resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx')),
+    title: (title) => title && title !== 'Sasaran Kinerja Pegawai' ? `${title} | Sasaran Kinerja Pegawai` : 'Sasaran Kinerja Pegawai',
+    resolve: async (name) => {
+        const page = await resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx'));
+        if (page.default.layout === undefined && !name.startsWith('Auth/') && name !== 'Landing') {
+            page.default.layout = defaultLayout;
+        }
+        return page;
+    },
     page: initialPage,
     setup({ el, App, props }) {
         const root = createRoot(el);
         root.render(<App {...props} />);
     },
     progress: {
+        delay: 0,
         color: '#0284c7',
+        includeCSS: true,
+        showSpinner: false,
     },
 });

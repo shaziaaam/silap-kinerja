@@ -70,9 +70,9 @@ export default function ProfileEdit({ user }) {
     };
 
     return (
-        <Sidebar toast={false}>
-            <Head title="Profil Saya - SILAP-Kinerja" />
-            <div className="max-w-2xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6">
+        <>
+            <Head title="Profil Saya - Sasaran Kinerja Pegawai" />
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6">
 
                 {/* Flash success */}
                 {flash?.success && (
@@ -91,7 +91,7 @@ export default function ProfileEdit({ user }) {
                 </div>
 
                 {/* Single Combined Card */}
-                <div className="bg-white rounded-2xl shadow-sm shadow-sky-100/30 border border-sky-100/80 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm shadow-sky-100/30 border border-sky-100/80 overflow-hidden max-w-3xl">
                     <form onSubmit={submit} className="p-4 sm:p-6 space-y-5 sm:space-y-6">
 
                         {/* Section 1: Informasi Identitas */}
@@ -142,10 +142,10 @@ export default function ProfileEdit({ user }) {
                             {/* Role badge */}
                             <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
                                 <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Peran Akun</span>
-                                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold capitalize ${
-                                    user.role === 'admin'    ? 'bg-purple-50 text-purple-700 border border-purple-200' :
-                                    user.role === 'penyelia' ? 'bg-amber-50 text-amber-700 border border-amber-200'   :
-                                                               'bg-sky-50 text-sky-700 border border-sky-200'
+                                <span className={`text-xs font-bold capitalize ${
+                                    user.role === 'admin'    ? 'text-purple-700' :
+                                    user.role === 'penyelia' ? 'text-amber-700'  :
+                                                               'text-sky-700'
                                 }`}>
                                     {user.role}
                                 </span>
@@ -204,6 +204,6 @@ export default function ProfileEdit({ user }) {
                     </form>
                 </div>
             </div>
-        </Sidebar>
+        </>
     );
 }

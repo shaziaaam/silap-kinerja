@@ -18,7 +18,7 @@ class ObservationController extends Controller
     {
         $user = $request->user();
 
-        $query = Observation::with(['schedule', 'supervisor', 'user', 'values.parameter'])
+        $query = Observation::with(['schedule', 'supervisor', 'user'])
             ->orderBy('tanggal', 'desc')
             ->orderBy('created_at', 'desc');
 
@@ -61,8 +61,8 @@ class ObservationController extends Controller
         $settings = [
             'jam_mulai' => (int) Setting::get('jam_mulai', 7),
             'jam_selesai' => (int) Setting::get('jam_selesai', 22),
-            'foto_slots' => config('silap.foto_slots', ['07:00', '17:00']),
-            'geotag' => config('silap.geotag'),
+            'foto_slots' => config('skp.foto_slots', ['07:00', '17:00']),
+            'geotag' => config('skp.geotag'),
         ];
 
         return Inertia::render('Observations/Create', [
@@ -91,7 +91,7 @@ class ObservationController extends Controller
 
         $schedule = Schedule::findOrFail($validated['schedule_id']);
         $jamWib = substr((string) $schedule->jam_wib, 0, 5);
-        $isMandatoryPhoto = in_array($jamWib, config('silap.foto_slots', ['07:00', '17:00']), true);
+        $isMandatoryPhoto = in_array($jamWib, config('skp.foto_slots', ['07:00', '17:00']), true);
 
         if ($pesan = $this->slotSudahTerisi($validated['tanggal'], $schedule)) {
             return back()->withErrors(['schedule_id' => $pesan])->withInput();
@@ -247,7 +247,7 @@ class ObservationController extends Controller
     /** With PHOTO_DISK=drive, move the server copy to the Shared Drive in the background. */
     protected function antrekanUploadDrive(Observation $observation): void
     {
-        if (config('silap.photo_disk') === 'drive' && \App\Services\PhotoStorage\LocalPhotoStorage::isLocalRef($observation->photo_ref)) {
+        if (config('skp.photo_disk') === 'drive' && \App\Services\PhotoStorage\LocalPhotoStorage::isLocalRef($observation->photo_ref)) {
             \App\Jobs\UploadObservationPhoto::dispatch($observation->id, $observation->photo_ref);
         }
     }
@@ -272,12 +272,12 @@ class ObservationController extends Controller
     protected function aturanFisikaUntukForm(): array
     {
         return [
-            'tidak_lebih_dari' => config('silap.aturan_fisika.tidak_lebih_dari'),
-            'sebelum' => config('silap.aturan_fisika.sebelum'),
-            'sebelum_boleh_turun' => config('silap.aturan_fisika.sebelum_boleh_turun'),
-            'tidak_negatif' => config('silap.aturan_fisika.tidak_negatif'),
-            'batas_aws' => config('silap.batas_aws'),
-            'gunn_bellani_koefisien_default' => config('silap.gunn_bellani_koefisien_default'),
+            'tidak_lebih_dari' => config('skp.aturan_fisika.tidak_lebih_dari'),
+            'sebelum' => config('skp.aturan_fisika.sebelum'),
+            'sebelum_boleh_turun' => config('skp.aturan_fisika.sebelum_boleh_turun'),
+            'tidak_negatif' => config('skp.aturan_fisika.tidak_negatif'),
+            'batas_aws' => config('skp.batas_aws'),
+            'gunn_bellani_koefisien_default' => config('skp.gunn_bellani_koefisien_default'),
         ];
     }
 
@@ -312,8 +312,8 @@ class ObservationController extends Controller
         $settings = [
             'jam_mulai' => (int) Setting::get('jam_mulai', 7),
             'jam_selesai' => (int) Setting::get('jam_selesai', 22),
-            'foto_slots' => config('silap.foto_slots', ['07:00', '17:00']),
-            'geotag' => config('silap.geotag'),
+            'foto_slots' => config('skp.foto_slots', ['07:00', '17:00']),
+            'geotag' => config('skp.geotag'),
         ];
 
         // Format existing values: { [paramId]: { aws: '', manual: '' } }
@@ -361,7 +361,7 @@ class ObservationController extends Controller
 
         $schedule = Schedule::findOrFail($validated['schedule_id']);
         $jamWib = substr((string) $schedule->jam_wib, 0, 5);
-        $isMandatoryPhoto = in_array($jamWib, config('silap.foto_slots', ['07:00', '17:00']), true);
+        $isMandatoryPhoto = in_array($jamWib, config('skp.foto_slots', ['07:00', '17:00']), true);
 
         if ($pesan = $this->slotSudahTerisi($validated['tanggal'], $schedule, $observation->id)) {
             return back()->withErrors(['schedule_id' => $pesan])->withInput();

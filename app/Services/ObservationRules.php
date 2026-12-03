@@ -41,7 +41,7 @@ class ObservationRules
     {
         $hasil = [];
 
-        foreach (config('silap.aturan_fisika.sebelum') as $kodeSebelum => $kodeSumber) {
+        foreach (config('skp.aturan_fisika.sebelum') as $kodeSebelum => $kodeSumber) {
             $v = ObservationValue::query()
                 ->join('observations', 'observations.id', '=', 'observation_values.observation_id')
                 ->join('schedules', 'schedules.id', '=', 'observations.schedule_id')
@@ -63,6 +63,48 @@ class ObservationRules
     }
 
     /**
+     * Rumus psikrometrik (Tetens + Sprung) untuk menghitung Kelembapan Relatif (RH).
+     *
+     * @param  float|null  $tbk        Suhu Bola Kering (°C)
+     * @param  float|null  $tbb        Suhu Bola Basah (°C)
+     * @param  float       $konstanta  A×P: 0.8 untuk sangkar non-ventilasi (Stevenson),
+     *                                 0.671 untuk Assman (ventilasi paksa ≥2.5 m/s, A=0.000662, P≈1013 hPa)
+     *                                 Ref: WMO CIMO Guide (WMO-No. 8), Table 4.1; FAO Irrigation Paper No. 56
+     */
+    public static function hitungRh(?float $tbk, ?float $tbb, float $konstanta = 0.8): ?float
+    {
+        if ($tbk === null || $tbb === null) {
+            return null;
+        }
+        if ($tbb > $tbk) {
+            return null;
+        }
+        if ($tbk == $tbb) {
+            return 100.0;
+        }
+        // Tekanan uap jenuh Tetens (hPa)
+        $ewTbb = 6.1078 * (10 ** (7.5 * $tbb / (237.3 + $tbb)));
+        $ewTbk = 6.1078 * (10 ** (7.5 * $tbk / (237.3 + $tbk)));
+
+        // Persamaan psikrometri Sprung: e = ew(TBB) - A*P * (TBK - TBB)
+        $e = $ewTbb - $konstanta * ($tbk - $tbb);
+        $rh = ($e / $ewTbk) * 100;
+
+        return (float) max(0, min(100, round($rh)));
+    }
+
+    /**
+     * Rumus psikrometrik untuk Psikrometer Assman (ventilasi paksa).
+     * Menggunakan konstanta A×P = 0.671 (A=0.000662, P≈1013 hPa).
+     * Ref: WMO CIMO Guide (WMO-No. 8) Table 4.1; FAO No. 56 Annex 2.
+     */
+    public static function hitungRhAssman(?float $tbk, ?float $tbb): ?float
+    {
+        // Konstanta Assman (ventilasi paksa ≥2.5 m/s): A=0.000662, A×P ≈ 0.671
+        return self::hitungRh($tbk, $tbb, 0.671);
+    }
+
+    /**
      * Hitung ulang field "dihitung app" dari nilai input.
      *
      * @param  array<int, array{manual?: mixed, aws?: mixed}>  $values  keyed by parameter id
@@ -74,31 +116,79 @@ class ObservationRules
         $angka = function (string $kode) use ($values, $byKode) {
             $p = $byKode->get($kode);
             $v = $p ? ($values[$p->id]['manual'] ?? null) : null;
+            if (!is_numeric($v)) {
+                return null;
+            }
+            $num = (float) $v;
 
-            return is_numeric($v) ? (float) $v : null;
+            // Special value BMKG (9999 = tidak diukur, 8888 = trace) tidak ikut dihitung
+            return in_array($num, [9999.0, 8888.0], true) ? null : $num;
         };
-        $set = function (string $kode, ?float $hasil) use (&$values, $byKode) {
+        $set = function (string $kode, ?float $hasil, int $decimals = 1) use (&$values, $byKode) {
             $p = $byKode->get($kode);
             if ($p) {
-                $values[$p->id] = ['manual' => $hasil === null ? null : self::format($hasil), 'aws' => null];
+                $values[$p->id] = [
+                    'manual' => $hasil === null ? null : self::format($hasil, $decimals),
+                    'aws' => $values[$p->id]['aws'] ?? null,
+                ];
             }
         };
 
+        // 1. Psikrometer Sangkar 1,2 m: RH
+        $rhSangkar = self::hitungRh($angka('suhu_bola_kering'), $angka('suhu_bola_basah'));
+        $set('rh_sangkar', $rhSangkar, 0);
+
+        // 2. Psikrometer Assman Bertingkat: RH per ketinggian
+        // Assman adalah psikrometer berventilasi paksa (≥2.5 m/s), konstanta A×P = 0.671
+        // (berbeda dari sangkar Stevenson non-ventilasi yang memakai 0.8).
+        // Ref: WMO CIMO Guide (WMO-No. 8) Table 4.1
+        foreach ([5, 10, 20, 50, 100, 150, 200] as $h) {
+            $rhAssman = self::hitungRhAssman($angka("assman_tbk_{$h}cm"), $angka("assman_tbb_{$h}cm"));
+            $set("assman_rh_{$h}cm", $rhAssman, 0);
+        }
+
+        // 3. OP Penguapan
         $sebelum = $angka('tinggi_air_sebelum');
         $dibaca = $angka('tinggi_air_dibaca');
         $selisih = ($sebelum !== null && $dibaca !== null) ? $sebelum - $dibaca : null;
         $set('selisih_tinggi_air', $selisih);
-        // CH Diukur kosong berarti tidak ada hujan sejak pembacaan sebelumnya.
-        $set('penguapan_openpan', $selisih === null ? null : $selisih + ($angka('ch_diukur_openpan') ?? 0));
 
+        $tMaks = $angka('suhu_air_maks');
+        $tMin = $angka('suhu_air_min');
+        $tRata = ($tMaks !== null && $tMin !== null) ? ($tMaks + $tMin) / 2 : null;
+        $set('suhu_air_rata', $tRata);
+
+        // Penguapan Open Pan = Selisih + CH Diukur.
+        // Jika selisih negatif (air bertambah), ini karena hujan. Jika CH belum diisi,
+        // jangan hitung sebagai nilai negatif yang memblokir form; tunggu CH diisi.
+        $ch = $angka('ch_diukur_openpan');
+        if ($selisih === null) {
+            $set('penguapan_openpan', null);
+        } elseif ($selisih < 0 && $ch === null) {
+            $set('penguapan_openpan', null);
+        } else {
+            $set('penguapan_openpan', $selisih + ($ch ?? 0));
+        }
+
+        // 4. Gunn-Bellani
+        // Intensitas = (Pembacaan I − Pembacaan II) × koefisien kalibrasi (default 20.8 kal/cm²).
+        // Ref: Lampiran I Perka BMKG No. 4/2016; koefisien dapat diubah di Kelola Alat.
+        // Catatan: 'gunn_bellani_skala' dan 'gunn_bellani_kemarin' tidak digunakan di stasiun ini;
+        // perhitungan selalu dari selisih dua pembacaan tabung (baca_1 − baca_2).
+        $gb1 = $angka('gunn_bellani_baca_1');
+        $gb2 = $angka('gunn_bellani_baca_2');
+        $gbSelisih = ($gb1 !== null && $gb2 !== null) ? $gb1 - $gb2 : null;
+        $set('gunn_bellani_selisih', $gbSelisih);
+
+        $koef = $byKode->get('gunn_bellani_intensitas')?->koefisien
+            ?? config('skp.gunn_bellani_koefisien_default', 20.8);
+
+        $set('gunn_bellani_intensitas', $gbSelisih !== null ? $gbSelisih * (float) $koef : null);
+
+        // 5. Piche
         $pSeb = $angka('piche_sebelum');
         $pSek = $angka('piche_sekarang');
         $set('penguapan_piche', ($pSeb !== null && $pSek !== null) ? $pSek - $pSeb : null);
-
-        $gKem = $angka('gunn_bellani_kemarin');
-        $gSkala = $angka('gunn_bellani_skala');
-        $koef = $byKode->get('gunn_bellani_skala')?->koefisien ?? config('silap.gunn_bellani_koefisien_default');
-        $set('gunn_bellani_intensitas', ($gKem !== null && $gSkala !== null) ? ($gSkala - $gKem) * (float) $koef : null);
 
         return $values;
     }
@@ -113,7 +203,7 @@ class ObservationRules
     {
         $errors = [];
         $byKode = $params->keyBy('kode');
-        $batasAws = config('silap.batas_aws', []);
+        $batasAws = config('skp.batas_aws', []);
 
         // 1. Angka dan batas wajar per parameter (manual dan AWS)
         foreach ($params as $p) {
@@ -124,6 +214,9 @@ class ObservationRules
             foreach (['manual', 'aws'] as $sumber) {
                 $v = $values[$p->id][$sumber] ?? null;
                 if ($v === null || $v === '') {
+                    continue;
+                }
+                if ($v === '9999' || $v === '8888' || (is_numeric($v) && in_array((float) $v, [9999.0, 8888.0], true))) {
                     continue;
                 }
                 $nama = $p->label . ($sumber === 'aws' ? " (AWS {$p->kode_aws})" : '');
@@ -156,7 +249,7 @@ class ObservationRules
         };
 
         // 2. Pasangan bawah <= atas (TBB <= TBK, Min <= Maks)
-        foreach (config('silap.aturan_fisika.tidak_lebih_dari') as [$bawah, $atas, $pesan]) {
+        foreach (config('skp.aturan_fisika.tidak_lebih_dari') as [$bawah, $atas, $pesan]) {
             $b = $angka($bawah);
             $a = $angka($atas);
             if ($b !== null && $a !== null && $b > $a) {
@@ -165,8 +258,8 @@ class ObservationRules
         }
 
         // 3. Bacaan sekarang tidak boleh lebih kecil dari "Sebelum"
-        $bolehTurun = config('silap.aturan_fisika.sebelum_boleh_turun', []);
-        foreach (config('silap.aturan_fisika.sebelum') as $kodeSebelum => $kodeSumber) {
+        $bolehTurun = config('skp.aturan_fisika.sebelum_boleh_turun', []);
+        foreach (config('skp.aturan_fisika.sebelum') as $kodeSebelum => $kodeSumber) {
             if (in_array($kodeSumber, $bolehTurun, true)) {
                 continue;
             }
@@ -181,7 +274,7 @@ class ObservationRules
         }
 
         // 4. Hasil hitung yang tidak mungkin negatif
-        foreach (config('silap.aturan_fisika.tidak_negatif') as $kode => $pesan) {
+        foreach (config('skp.aturan_fisika.tidak_negatif') as $kode => $pesan) {
             $v = $angka($kode);
             if ($v !== null && $v < 0) {
                 $errors["values.{$kode}"] ??= $pesan . " (hasil {$v})";
@@ -191,12 +284,11 @@ class ObservationRules
         return $errors;
     }
 
-    protected static function format(float $v): string
+    protected static function format(float $v, int $decimals = 1): string
     {
-        // One decimal like the national form; avoid "-0.0".
-        $s = number_format(round($v, 1), 1, '.', '');
+        $s = number_format(round($v, $decimals), $decimals, '.', '');
 
-        return $s === '-0.0' ? '0.0' : $s;
+        return ($s === '-0.0' || $s === '-0') ? ($decimals > 0 ? '0.0' : '0') : $s;
     }
 
     protected static function rentang($min, $max, ?string $satuan): string

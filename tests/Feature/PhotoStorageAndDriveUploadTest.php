@@ -84,7 +84,7 @@ class PhotoStorageAndDriveUploadTest extends TestCase
 
     protected function pakaiDrive(): void
     {
-        config(['silap.photo_disk' => 'drive']);
+        config(['skp.photo_disk' => 'drive']);
         $this->app->forgetInstance(PhotoStorageInterface::class);
     }
 
@@ -196,7 +196,7 @@ class PhotoStorageAndDriveUploadTest extends TestCase
         $this->kirimFoto()->assertSessionHasNoErrors();
         Queue::fake(); // forget the dispatch from store
 
-        $this->artisan('silap:unggah-foto-tertunda')->assertSuccessful();
+        $this->artisan('skp:unggah-foto-tertunda')->assertSuccessful();
 
         Queue::assertPushed(UploadObservationPhoto::class, 1);
     }

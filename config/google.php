@@ -29,4 +29,9 @@ return [
 
     // Mandatory parameter for Shared Drives operations
     'supports_all_drives' => env('GOOGLE_DRIVE_SUPPORTS_ALL_DRIVES', true),
+
+    // OAuth 2.0 credentials for personal My Drive (used when Service Account is not set)
+    'oauth_client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
+    'oauth_client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
+    'oauth_refresh_token' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
 ];

@@ -105,8 +105,8 @@ export default function SkpReport({ pengamatList, recaps, alasanLaporan = {}, sk
     };
 
     return (
-        <Sidebar toast={false}>
-            <Head title="Rekap SKP - SILAP-Kinerja" />
+        <>
+            <Head title="Rekap SKP - Sasaran Kinerja Pegawai" />
 
             <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6">
                 {flash?.message && (
@@ -250,18 +250,18 @@ export default function SkpReport({ pengamatList, recaps, alasanLaporan = {}, sk
                                             <div className="text-[11px] text-slate-500 font-mono">NIP: {r.user?.nip}</div>
                                         </div>
                                         <div className="text-right">
-                                            <span className="font-bold text-sky-700 text-xs block">{r.periode_label || r.triwulan}</span>
+                                            <span className="font-bold text-slate-900 text-xs block">{r.periode_label || r.triwulan}</span>
                                             <span className="text-[11px] text-slate-500 font-medium">Tahun {r.tahun}</span>
                                         </div>
                                     </div>
 
                                     <div className="flex flex-wrap items-center justify-between gap-2 bg-sky-50/50 p-2.5 rounded-xl border border-sky-100/60 text-xs">
                                         <div className="flex items-center space-x-1.5">
-                                            <span className="bg-sky-100/80 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold text-[11px]">
+                                            <span className="text-emerald-700 font-semibold text-[11px]">
                                                 {r.total_pengamatan_valid} Observasi Valid
                                             </span>
                                             {r.has_pending_revisions && (
-                                                <span className="bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded text-[10px] font-bold" title="Ada data observasi yang perlu direvisi">
+                                                <span className="text-rose-600 text-[11px] font-bold" title="Ada data observasi yang perlu direvisi">
                                                     Ada Revisi
                                                 </span>
                                             )}
@@ -324,16 +324,16 @@ export default function SkpReport({ pengamatList, recaps, alasanLaporan = {}, sk
                                                 <div className="text-[11px] text-slate-500">NIP: {r.user?.nip}</div>
                                             </td>
                                             <td className="px-5 py-4">
-                                                <span className="font-bold text-sky-700">{r.periode_label || r.triwulan}</span>
+                                                <span className="font-bold text-slate-900">{r.periode_label || r.triwulan}</span>
                                                 <span className="text-slate-500 font-medium ml-1">Tahun {r.tahun}</span>
                                             </td>
                                             <td className="px-5 py-4">
                                                 <div className="flex items-center space-x-2">
-                                                    <span className="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full font-bold text-xs">
+                                                    <span className="text-emerald-700 font-semibold text-xs">
                                                         {r.total_pengamatan_valid} Observasi Valid
                                                     </span>
                                                     {r.has_pending_revisions && (
-                                                        <span className="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md font-bold text-[10px]" title="Ada data observasi yang perlu direvisi">
+                                                        <span className="text-rose-600 font-bold text-[11px]" title="Ada data observasi yang perlu direvisi">
                                                             Ada Revisi
                                                         </span>
                                                     )}
@@ -361,7 +361,7 @@ export default function SkpReport({ pengamatList, recaps, alasanLaporan = {}, sk
                                                         href={route('supervisor.skp.pdf', r.id)}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="inline-flex items-center space-x-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                                                        className="inline-flex items-center space-x-1.5 whitespace-nowrap bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                                                     >
                                                         <Download className="w-3.5 h-3.5" />
                                                         <span>Cetak PDF</span>
@@ -383,6 +383,6 @@ export default function SkpReport({ pengamatList, recaps, alasanLaporan = {}, sk
                 </div>
 
             </div>
-        </Sidebar>
+        </>
     );
 }

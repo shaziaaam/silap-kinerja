@@ -4,8 +4,27 @@
     <meta charset="utf-8">
     <title>LAMPIRAN BUKTI KINERJA (SKP) - {{ $pengamat->nama }}</title>
     <style>
-        @page { size: A4 portrait; margin: 11mm 15mm 16mm 15mm; }
-        body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #1e293b; font-size: 11px; }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: normal;
+            src: url('{{ str_replace('\\', '/', resource_path('fonts/Inter-Regular.ttf')) }}') format('truetype');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: normal;
+            font-weight: bold;
+            src: url('{{ str_replace('\\', '/', resource_path('fonts/Inter-Bold.ttf')) }}') format('truetype');
+        }
+        @font-face {
+            font-family: 'Inter';
+            font-style: italic;
+            font-weight: normal;
+            src: url('{{ str_replace('\\', '/', resource_path('fonts/Inter-Italic.ttf')) }}') format('truetype');
+        }
+
+        @page { size: A4 portrait; margin: 11mm 15mm 18mm 15mm; }
+        body { font-family: 'Inter', Arial, Helvetica, sans-serif; margin: 0; color: #1e293b; font-size: 12px; }
         .page-break { page-break-after: always; }
 
         /* Sampul (sama dengan versi sebelumnya) */
@@ -19,18 +38,18 @@
         .cover-period { margin-top: 10px; font-size: 16px; color: #334155; font-style: italic; line-height: 1.6; }
 
         /* Lembar lampiran bukti kinerja per shift */
-        .header-title { text-align: center; font-size: 15px; font-weight: bold; color: #0f172a; }
-        .header-sub { text-align: center; font-size: 10px; color: #475569; margin-top: 4px; }
+        .header-title { text-align: center; font-size: 16px; font-weight: bold; color: #0f172a; }
+        .header-sub { text-align: center; font-size: 12px; color: #475569; margin-top: 4px; }
         .header-divider { border-top: 1.5px solid #94a3b8; margin: 8px 0 12px 0; }
-        .section-title { font-size: 11px; font-weight: bold; color: #0f172a; margin: 0 0 7px 0; text-transform: uppercase; }
+        .section-title { font-size: 13px; font-weight: bold; color: #0f172a; margin: 0 0 7px 0; text-transform: uppercase; }
         .figure { text-align: center; }
         .poster { width: 115mm; height: auto; border: 1px solid #cbd5e1; }
         .photo { width: 115mm; height: auto; border: 1px solid #94a3b8; }
-        .kosong { width: 115mm; margin: 0 auto; border: 1px dashed #94a3b8; color: #94a3b8; padding: 40px 0; text-align: center; }
-        .caption { text-align: center; font-size: 9px; font-style: italic; color: #475569; margin-top: 5px; }
+        .kosong { width: 115mm; margin: 0 auto; border: 1px dashed #94a3b8; color: #94a3b8; padding: 40px 0; text-align: center; font-size: 12px; }
+        .caption { text-align: center; font-size: 12px; font-style: italic; color: #475569; margin-top: 5px; }
         .gap { height: 14px; }
 
-        .footer { position: absolute; bottom: -9mm; left: 0; right: 0; border-top: 1px solid #cbd5e1; padding-top: 3px; font-size: 8.5px; color: #64748b; }
+        .footer { position: absolute; bottom: -10mm; left: 0; right: 0; border-top: 1px solid #cbd5e1; padding-top: 3px; font-size: 12px; color: #64748b; }
         .footer .r { float: right; }
     </style>
 </head>
@@ -93,7 +112,7 @@
 
     {{-- Page number: cover is page 1, each attachment sheet is one page --}}
     <div class="footer">
-        Dicetak otomatis dari SILAP-Kinerja Staklim Jawa Tengah
+        Dicetak otomatis dari Sasaran Kinerja Pegawai Staklim Jawa Tengah
         <span class="r">Hal. {{ $loop->iteration + 1 }} / {{ count($lampiran) + 1 }}</span>
     </div>
 @endforeach
